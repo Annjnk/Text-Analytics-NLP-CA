@@ -40,3 +40,31 @@ Implementation choices not fixed in advance (stated so they can be questioned):
 - H3 adds paired region-to-region JSD differences and a split-half noise floor, because overlapping per-region intervals cannot show that a chatbot is closer to one region.
 - Windows: one target length per article per model; up to 3 non-overlapping windows; the window must itself pass the corpus on-topic rule; an article shorter than its target keeps all its words.
 - The earlier "plain cut of each article to a target length" views in the old notebook 05 were replaced by the topic-selected windows.
+
+## Final project, Day 1, before any excerpt is drawn
+
+Written before any new analysis is run. Every point below was decided before looking at any new labels or test results.
+
+1. **Design.** Dictionary v1.2 is the baseline. Fixing is done word by word. 150 new excerpts (75 chatbot, 75 news) are split into 50 dev and 100 test (dev = 25 chatbot + 25 news; test = 50 chatbot + 50 news), fixed seed 42. Nobody scores, prints or looks at dictionary output on the test excerpts until the dictionary version is frozen (git tag and hash).
+2. **When a word "causes" a wrong label (leave-one-word-out).** For a text where the dictionary's top frame differs from the human frame, a word is a cause if removing all its hits changes the dictionary's top frame to the human's frame.
+   - Ties between frames go to the first frame in lexicon order, as in CA1 notebook 08. The same rule applies after a word is removed.
+3. **H1 success rule.** The top 10 words account for at least half of the wrong labels on dev. **Threshold, fixed now: at least 50% of the wrong labels on dev.**
+   - Words are ranked by the number of dev wrong labels they cause; ties are broken by total hits in the wrong-label excerpts, then alphabetically.
+   - If several words can each fix the same wrong label, each of them counts that label.
+   - The H1 test: take the top 10 words; a wrong label is "covered" if at least one of them is a cause. H1 holds if covered labels are at least 50% of all dev wrong labels. Also report the count of wrong labels no single word can fix.
+4. **H2 is judged on the test set only.** v1.2 versus v2.0, paired by excerpt: the difference in agreement and in kappa, with a cluster-free paired bootstrap 95% interval, plus an exact McNemar test, and the number of labels that changed.
+   - Paired bootstrap resampling excerpts, 5,000 draws, seed 42, percentile 95% interval; McNemar exact two-sided.
+5. **"none".** The dictionary outputs "none" when an excerpt has no hits, as in CA1. In the leave-one-word-out test, if removing a word's hits leaves zero hits, the new label is "none", and that counts as a fix only if the human label is "none". Agreement is reported on all excerpts and on the excerpts where the human chose a frame.
+6. **H3 predictions, written now.** Qwen's balance score stays above news; the chatbots' economy-and-labour gap stays; the governance gap may shrink. Llama and pooled are reported as well, using the CA1 rarefied entropy (K = 5, 1,000 repeats, seed 42) and cluster bootstrap (5,000 draws, seed 42).
+   - "Holds" means the point estimate keeps the CA1 sign and the 95% interval still excludes zero; "weakened" means the same sign but the interval includes zero; "reversed" means the sign changes. The governance gap "shrinks" if its point estimate is smaller than in CA1; report the interval either way.
+   - "Holds", "weakened" and "reversed" are applied only to results whose CA1 interval excluded zero. The CA1 comparison values are:
+     - Qwen balance score minus news: +0.058 [+0.037, +0.078] (`h1_main.csv`).
+     - Pooled balance score minus news: +0.027 [+0.002, +0.051] (`h1_main.csv`), fragile (the interval excluded zero in 9 of the 14 CA1 robustness runs). Classified as holds / weakened / reversed, with no prediction.
+     - Economy/labour gap: −0.114 pooled, with both models excluding zero (`composition_differences_vs_news.csv`).
+     - Governance gap: +0.060 pooled [+0.006, +0.114] in the same file. "Shrinks" means the point estimate is below +0.060. If the 9 filter-overlap terms are still in the dictionary, also report the version without them and compare it with the CA1 value of +0.079.
+     - Llama balance score (CA1 −0.004 [−0.035, +0.027], `h1_main.csv`), and Llama governance gap (CA1 +0.034 [−0.031, +0.100], `composition_differences_vs_news.csv`): the CA1 intervals included zero. For these, record "stays undetected" if the new interval includes zero and "emerges" if it excludes zero. No prediction is made for them.
+7. **Exclusions when drawing the new excerpts.** The 50 CA1 validation excerpts, and every article whose chunk was read for the v1.2 review (the 60 chunks in notebook 07 section 4).
+   - Exclusions apply at document level. A new excerpt may not come from any chatbot answer or news article that already has an excerpt in the CA1 validation sheet or was read in the v1.2 review, and no document is used twice in the new set. For chatbots, use at most one replicate per prompt and model. Each chosen answer is a separate document, and the same answer cannot be used twice.
+8. **Fixed before the test set is unlocked.** The 5 hard words for the BERT check, the BERT model name and version, and its settings.
+
+**State when written.** Lexicon v1.2 (signed off; 206 terms, 28 ambiguous terms). The CA1 repository ends at commit 81e7c87. No new excerpt has been drawn, no new label collected and no dictionary output produced on any new excerpt; v2.0 does not exist. The 60 chunks of item 7 are 60 different news articles (24 with 0–1 hits and 36 with 2–4 hits, 15 per region); their ids are in the git-ignored `data/lexicon_review_lowhit_sample.csv`, and the ids of the 50 CA1 validation texts in `data/validation_sheet_key.csv`.
