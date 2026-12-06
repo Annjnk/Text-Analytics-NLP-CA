@@ -65,6 +65,39 @@ def find_hits(texts, matcher, owner):
     return out
 
 
+def find_hits_logged(texts, matcher, owner, doc_ids=None, ambiguous=frozenset()):
+    """find_hits with a log of every hit. Returns (hits, log).
+
+    `hits` is exactly what find_hits(texts, matcher, owner) returns (same matching, same order), so every score built from it
+    is unchanged. `log` has one dict per hit, in the same order as `hits`:
+      doc_id       the id from `doc_ids` (default: the position of the text)
+      frame        the frame the term belongs to
+      term         the lexicon term in lemma form (the same string as in `hits`)
+      surface      the matched words as written in the text
+      token_start  spaCy token position of the first matched token in the normalised text
+      token_end    token position just after the match (end is exclusive)
+      ambiguous    True if the term is in `ambiguous` (pass Lexicon.ambiguous)
+    Normalisation only lower-cases and turns a hyphen between word characters into a space, so character offsets line up with
+    the original text. If lower-casing changes a text's length (rare non-ASCII letters), the surface is taken from the
+    normalised text instead."""
+    texts = list(texts)
+    ids = list(range(len(texts))) if doc_ids is None else list(doc_ids)
+    if len(ids) != len(texts):
+        raise ValueError("doc_ids and texts must have the same length")
+    hits, log = [], []
+    for text, doc_id, doc in zip(texts, ids, nlp.pipe([norm(t) for t in texts], batch_size=64)):
+        aligned = len(doc.text) == len(text)
+        row = []
+        for sp in filter_spans([doc[s:e] for _, s, e in matcher(doc)]):
+            lemma = " ".join(t.lemma_.lower() for t in sp)
+            row.append((owner[lemma], lemma))
+            log.append({"doc_id": doc_id, "frame": owner[lemma], "term": lemma,
+                        "surface": text[sp.start_char:sp.end_char] if aligned else sp.text,
+                        "token_start": sp.start, "token_end": sp.end, "ambiguous": lemma in ambiguous})
+        hits.append(row)
+    return hits, log
+
+
 def count_vector(hit_list, frames, drop=frozenset()):
     return [sum(1 for f, l in hit_list if f == fr and l not in drop) for fr in frames]
 

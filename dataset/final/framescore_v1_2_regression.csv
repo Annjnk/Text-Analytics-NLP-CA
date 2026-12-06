@@ -1,0 +1,38 @@
+part,check,expected,observed,max_abs_diff,result
+a,chatbot: find_hits_logged returns exactly the hits of find_hits,216 identical hit lists,216 identical,,PASS
+a,chatbot: frame counts from the log equal count_vector,216 x 6 equal,216 rows equal,,PASS
+a,chatbot: hits per frame equal the CA1 file,216 of 216 texts,216 of 216,,PASS
+a,chatbot: hits_total equals the CA1 file,216 of 216,216 of 216,,PASS
+a,chatbot: n_words equals the CA1 file,216 of 216,216 of 216,,PASS
+a,chatbot: entropy equals the CA1 file,216 of 216,216 of 216,1.1102230246251565e-16,PASS
+a,chatbot: entropy_no_ambiguous equals the CA1 file,216 of 216,216 of 216,1.1102230246251565e-16,PASS
+a,chatbot: entropy_no_governance equals the CA1 file,216 of 216,216 of 216,1.1102230246251565e-16,PASS
+a,chatbot: hits_per_100w equals the CA1 file,216 of 216,216 of 216,1.7763568394002505e-15,PASS
+a,chatbot: entropy_no_prompt_echo equals the CA1 file,216 of 216,216 of 216,1.1102230246251565e-16,PASS
+a,chatbot: surface text taken from the original text (lower-casing keeps the length),reported,216 of 216 texts,,PASS
+a,news: find_hits_logged returns exactly the hits of find_hits,420 identical hit lists,420 identical,,PASS
+a,news: frame counts from the log equal count_vector,420 x 6 equal,420 rows equal,,PASS
+a,news: hits per frame equal the CA1 file,420 of 420 texts,420 of 420,,PASS
+a,news: hits_total equals the CA1 file,420 of 420,420 of 420,,PASS
+a,news: n_words equals the CA1 file,420 of 420,420 of 420,,PASS
+a,news: entropy equals the CA1 file,420 of 420,420 of 420,1.1102230246251565e-16,PASS
+a,news: entropy_no_ambiguous equals the CA1 file,420 of 420,420 of 420,1.1102230246251565e-16,PASS
+a,news: entropy_no_governance equals the CA1 file,420 of 420,420 of 420,1.1102230246251565e-16,PASS
+a,news: hits_per_100w equals the CA1 file,420 of 420,420 of 420,1.7763568394002505e-15,PASS
+a,news: surface text taken from the original text (lower-casing keeps the length),reported,420 of 420 texts,,PASS
+a,chatbot: plugin5 equals rarefied_entropy_per_text.csv,216 of 216,216 of 216,1.1102230246251565e-16,PASS
+a,chatbot: rar3 equals rarefied_entropy_per_text.csv,216 of 216,216 of 216,8.326672684688674e-17,PASS
+a,chatbot: rar5 equals rarefied_entropy_per_text.csv,216 of 216,216 of 216,5.551115123125783e-17,PASS
+a,chatbot: rar8 equals rarefied_entropy_per_text.csv,216 of 216,216 of 216,5.551115123125783e-17,PASS
+a,news: plugin5 equals rarefied_entropy_per_text.csv,420 of 420,420 of 420,1.1102230246251565e-16,PASS
+a,news: rar3 equals rarefied_entropy_per_text.csv,420 of 420,420 of 420,8.326672684688674e-17,PASS
+a,news: rar5 equals rarefied_entropy_per_text.csv,420 of 420,420 of 420,8.326672684688674e-17,PASS
+a,news: rar8 equals rarefied_entropy_per_text.csv,420 of 420,420 of 420,5.551115123125783e-17,PASS
+b,"H1 main, Llama minus news","-0.0037 [-0.0349, +0.0266], means 0.4931 / 0.4969, n 108 / 413","-0.0037 [-0.0349, +0.0266], means 0.4931 / 0.4969, n 108 / 413",,PASS
+b,"H1 main, Qwen minus news","+0.0579 [+0.0372, +0.0778], means 0.5547 / 0.4969, n 108 / 413","+0.0579 [+0.0372, +0.0778], means 0.5547 / 0.4969, n 108 / 413",,PASS
+b,"H1 main, chatbots pooled minus news","+0.0271 [+0.0022, +0.0507], means 0.5239 / 0.4969, n 216 / 413","+0.0271 [+0.0022, +0.0507], means 0.5239 / 0.4969, n 216 / 413",,PASS
+c,dictionary top frame equals the CA1 key,50 of 50,50 of 50,,PASS
+c,dictionary hit count equals the CA1 key,50 of 50,50 of 50,,PASS
+c,"validation agreement and kappa, all","n 48, 0.625, 0.542","n 48, 0.625, 0.542",,PASS
+c,"validation agreement and kappa, chatbot","n 24, 0.708, 0.638","n 24, 0.708, 0.638",,PASS
+c,"validation agreement and kappa, news","n 24, 0.542, 0.419","n 24, 0.542, 0.419",,PASS

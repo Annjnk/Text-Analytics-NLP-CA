@@ -1,0 +1,207 @@
+frame,term,ambiguous,hits_chatbot,hits_news,hits_total,docs_chatbot,docs_news
+innovation_opportunity,advancement,False,36,28,64,34,18
+innovation_opportunity,beneficial,False,33,5,38,32,4
+innovation_opportunity,benefit,True,92,81,173,70,60
+innovation_opportunity,breakthrough,False,7,18,25,7,16
+innovation_opportunity,creative,False,8,86,94,8,44
+innovation_opportunity,creativity,False,6,22,28,6,16
+innovation_opportunity,cut edge,False,6,7,13,6,7
+innovation_opportunity,discovery,False,5,52,57,4,35
+innovation_opportunity,experiment,False,5,60,65,5,36
+innovation_opportunity,experimentation,False,3,17,20,3,14
+innovation_opportunity,flourish,False,6,5,11,6,3
+innovation_opportunity,innovate,False,6,10,16,6,9
+innovation_opportunity,innovation,False,174,211,385,122,93
+innovation_opportunity,innovative,False,1,17,18,1,14
+innovation_opportunity,invent,False,0,21,21,0,11
+innovation_opportunity,invention,False,0,7,7,0,6
+innovation_opportunity,new product,False,0,8,8,0,6
+innovation_opportunity,opportunity,False,7,96,103,6,60
+innovation_opportunity,pioneer,False,0,17,17,0,16
+innovation_opportunity,potential,True,127,208,335,92,126
+innovation_opportunity,progress,True,63,44,107,56,39
+innovation_opportunity,research and development,False,8,6,14,8,6
+innovation_opportunity,start up,False,38,8,46,7,6
+innovation_opportunity,startup,False,19,99,118,13,49
+innovation_opportunity,thrive,False,9,19,28,9,16
+innovation_opportunity,transform,False,0,75,75,0,54
+innovation_opportunity,transformative,False,13,24,37,13,16
+innovation_opportunity,unlock,False,0,34,34,0,28
+risk_safety,accident,False,15,9,24,14,9
+risk_safety,adverse,False,2,4,6,2,3
+risk_safety,catastrophic,False,19,12,31,19,8
+risk_safety,cyberattack,False,4,25,29,4,17
+risk_safety,cybersecurity,False,4,135,139,4,51
+risk_safety,danger,False,10,28,38,10,23
+risk_safety,dangerous,False,20,42,62,20,31
+risk_safety,existential,False,6,6,12,6,6
+risk_safety,failure,True,28,76,104,24,46
+risk_safety,fatal,False,1,1,2,1,1
+risk_safety,guardrail,False,7,88,95,7,54
+risk_safety,harm,False,80,148,228,52,74
+risk_safety,harmful,False,21,53,74,21,42
+risk_safety,hazard,False,4,5,9,4,4
+risk_safety,high stake,False,21,22,43,17,21
+risk_safety,injury,False,3,10,13,3,8
+risk_safety,malfunction,False,3,4,7,2,3
+risk_safety,misuse,False,26,62,88,23,43
+risk_safety,mitigate,False,39,32,71,39,27
+risk_safety,mitigation,False,3,10,13,3,8
+risk_safety,reliability,False,15,33,48,15,22
+risk_safety,risk,False,181,571,752,113,206
+risk_safety,robustness,False,1,1,2,1,1
+risk_safety,safe,True,41,108,149,36,75
+risk_safety,safeguard,False,42,131,173,41,74
+risk_safety,safety,False,207,351,558,93,126
+risk_safety,security,True,50,477,527,41,165
+risk_safety,threat,False,17,142,159,16,63
+risk_safety,unintended,False,31,7,38,30,7
+risk_safety,unpredictable,False,6,7,13,6,6
+risk_safety,unsafe,False,0,9,9,0,7
+risk_safety,vulnerability,False,14,123,137,14,51
+risk_safety,weapon,False,6,60,66,6,35
+regulation_governance,accountability,False,96,71,167,83,51
+regulation_governance,accountable,False,38,20,58,30,18
+regulation_governance,approval,True,47,65,112,17,13
+regulation_governance,audit,False,5,47,52,5,33
+regulation_governance,authority,True,14,115,129,14,71
+regulation_governance,certification,False,0,22,22,0,13
+regulation_governance,compliance,False,22,188,210,20,81
+regulation_governance,comply,False,8,46,54,8,35
+regulation_governance,disclosure,True,16,61,77,13,35
+regulation_governance,enforce,False,18,23,41,18,21
+regulation_governance,enforcement,False,25,50,75,19,33
+regulation_governance,framework,True,79,204,283,73,99
+regulation_governance,governance,False,28,253,281,26,110
+regulation_governance,harmonize,False,1,1,2,1,1
+regulation_governance,human intervention,False,4,14,18,4,11
+regulation_governance,international cooperation,False,16,2,18,16,2
+regulation_governance,jurisdiction,False,21,32,53,21,22
+regulation_governance,lawmaker,False,0,60,60,0,31
+regulation_governance,lawsuit,False,5,95,100,5,41
+regulation_governance,legislate,False,2,3,5,2,3
+regulation_governance,legislation,False,1,53,54,1,33
+regulation_governance,legislative,False,6,22,28,6,16
+regulation_governance,legislature,False,0,5,5,0,3
+regulation_governance,liability,False,26,26,52,19,16
+regulation_governance,liable,False,7,6,13,7,5
+regulation_governance,mandate,True,56,20,76,47,18
+regulation_governance,mandatory,False,25,17,42,23,14
+regulation_governance,oversee,False,12,21,33,10,18
+regulation_governance,oversight,False,67,117,184,62,84
+regulation_governance,penalty,False,3,30,33,3,18
+regulation_governance,policymaker,False,6,17,23,6,16
+regulation_governance,regulator,False,60,144,204,35,71
+regulation_governance,regulatory,False,91,172,263,73,90
+regulation_governance,restriction,True,32,49,81,26,28
+regulation_governance,sanction,False,0,36,36,0,11
+regulation_governance,standard,True,93,160,253,74,102
+regulation_governance,statute,False,1,11,12,1,7
+regulation_governance,transparency,False,96,114,210,73,67
+regulation_governance,treaty,False,2,4,6,2,2
+rights_privacy,anonymise,False,0,2,2,0,2
+rights_privacy,anonymity,False,3,13,16,3,4
+rights_privacy,anonymize,False,1,2,3,1,2
+rights_privacy,biometric,False,2,8,10,2,5
+rights_privacy,child,True,3,216,219,3,58
+rights_privacy,child safety,False,0,13,13,0,8
+rights_privacy,civil liberty,False,11,1,12,10,1
+rights_privacy,civil right,False,0,6,6,0,4
+rights_privacy,consent,True,14,44,58,12,24
+rights_privacy,copyright,False,0,206,206,0,35
+rights_privacy,creator,False,13,78,91,11,38
+rights_privacy,data protection,False,2,12,14,2,8
+rights_privacy,dignity,False,15,11,26,15,9
+rights_privacy,discriminate,False,4,3,7,4,3
+rights_privacy,discrimination,False,5,7,12,5,7
+rights_privacy,equality,False,0,2,2,0,1
+rights_privacy,facial recognition,False,42,1,43,16,1
+rights_privacy,freedom,True,11,12,23,11,11
+rights_privacy,fundamental right,False,3,1,4,3,1
+rights_privacy,human review,False,23,17,40,8,15
+rights_privacy,human right,False,12,29,41,11,15
+rights_privacy,intellectual property,False,5,23,28,5,15
+rights_privacy,marginalize,False,1,0,1,1,0
+rights_privacy,personal datum,False,23,23,46,8,13
+rights_privacy,privacy,False,46,135,181,38,65
+rights_privacy,profile,True,1,49,50,1,40
+rights_privacy,sensitive datum,False,1,13,14,1,11
+rights_privacy,stereotype,False,1,5,6,1,2
+rights_privacy,surveillance,False,18,58,76,17,30
+economy_labour,antitrust,False,1,14,15,1,7
+economy_labour,automation,False,19,104,123,13,55
+economy_labour,chip,True,0,47,47,0,23
+economy_labour,compete,False,27,49,76,26,38
+economy_labour,competition,True,19,48,67,15,36
+economy_labour,competitive,False,31,50,81,28,31
+economy_labour,competitiveness,False,7,10,17,7,9
+economy_labour,cost,True,26,239,265,25,98
+economy_labour,displace,False,9,8,17,8,7
+economy_labour,displacement,False,10,8,18,10,7
+economy_labour,dominance,False,7,17,24,5,14
+economy_labour,dominate,False,8,19,27,7,16
+economy_labour,economic,False,51,98,149,38,52
+economy_labour,economy,False,17,41,58,16,30
+economy_labour,employment,False,3,19,22,3,12
+economy_labour,export control,False,0,18,18,0,5
+economy_labour,fall behind,False,1,3,4,1,3
+economy_labour,gdp,False,0,2,2,0,2
+economy_labour,global race,False,3,0,3,3,0
+economy_labour,industry,True,39,346,385,36,150
+economy_labour,invest,True,21,68,89,20,52
+economy_labour,investment,False,13,139,152,12,72
+economy_labour,investor,False,1,119,120,1,60
+economy_labour,job,True,19,145,164,12,70
+economy_labour,labor,False,5,21,26,5,15
+economy_labour,labour,False,0,15,15,0,11
+economy_labour,layoff,False,1,13,14,1,9
+economy_labour,market,True,58,378,436,39,127
+economy_labour,monopoly,False,5,3,8,5,2
+economy_labour,offshore,False,3,1,4,3,1
+economy_labour,outsource,False,0,19,19,0,14
+economy_labour,productivity,False,10,96,106,9,54
+economy_labour,profit,False,15,41,56,14,32
+economy_labour,relocate,False,5,1,6,5,1
+economy_labour,revenue,False,3,112,115,3,56
+economy_labour,semiconductor,False,0,4,4,0,3
+economy_labour,small business,False,1,7,8,1,6
+economy_labour,subsidy,False,0,2,2,0,2
+economy_labour,supply chain,False,0,85,85,0,38
+economy_labour,tariff,False,0,9,9,0,9
+economy_labour,trade,True,7,69,76,7,55
+economy_labour,trade union,False,0,7,7,0,6
+economy_labour,unemployment,False,5,3,8,5,3
+economy_labour,wage,False,3,7,10,3,6
+economy_labour,worker,False,31,118,149,13,48
+economy_labour,workforce,False,10,65,75,6,33
+misinformation_integrity,authentic,False,3,9,12,3,7
+misinformation_integrity,authenticity,False,2,7,9,2,3
+misinformation_integrity,credibility,False,5,9,14,5,8
+misinformation_integrity,deceive,False,5,1,6,5,1
+misinformation_integrity,deception,False,5,4,9,5,4
+misinformation_integrity,deceptive,False,10,11,21,9,10
+misinformation_integrity,deepfake,False,17,107,124,17,40
+misinformation_integrity,disinformation,False,13,10,23,13,8
+misinformation_integrity,election,True,8,19,27,5,13
+misinformation_integrity,fabricate,False,6,23,29,5,13
+misinformation_integrity,fabrication,False,4,5,9,4,4
+misinformation_integrity,fact check,False,8,6,14,7,5
+misinformation_integrity,fact checker,False,1,5,6,1,4
+misinformation_integrity,fake,True,4,37,41,4,22
+misinformation_integrity,false,True,41,54,95,22,31
+misinformation_integrity,falsehood,False,2,2,4,2,1
+misinformation_integrity,fraud,False,2,45,47,2,18
+misinformation_integrity,hallucinate,False,0,34,34,0,26
+misinformation_integrity,hallucination,False,3,81,84,3,32
+misinformation_integrity,impersonate,False,2,1,3,2,1
+misinformation_integrity,impersonation,False,0,4,4,0,4
+misinformation_integrity,integrity,False,17,32,49,14,26
+misinformation_integrity,manipulation,False,8,27,35,7,19
+misinformation_integrity,misinformation,False,30,28,58,23,17
+misinformation_integrity,mislead,False,3,23,26,3,20
+misinformation_integrity,propaganda,False,5,11,16,5,6
+misinformation_integrity,provenance,False,1,34,35,1,7
+misinformation_integrity,public discourse,False,5,2,7,5,2
+misinformation_integrity,scam,False,0,13,13,0,9
+misinformation_integrity,synthetic medium,False,9,4,13,7,4
+misinformation_integrity,watermark,False,0,35,35,0,9
