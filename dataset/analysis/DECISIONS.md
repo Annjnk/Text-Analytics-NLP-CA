@@ -102,3 +102,16 @@ Amendment 4 was made after lexicon v1.2 was compared with the human labels of th
 3. **Error taxonomy.** A new type, "no vocabulary for the human's frame", is assigned mechanically when the human frame has zero hits in the excerpt and the human label is not none. The CA1 rows that fit are reassigned by that rule, not by judgement: #30, #31, #32 and #48. "Topic word that fits every text" keeps its definition: at least half of the dictionary frame's hits come from words found in at least 40% of the documents of that source. The 40% threshold is an arbitrary operational choice.
    - **Rule order.** For each wrong label, the first rule that applies sets the error type, and the others are recorded as other types: (1) none-case, (2) excerpt does not match the article, (3) no vocabulary for the human's frame, (4) topic word that fits every text. Judged types apply only to rows that none of the four rules catches.
 4. **CA1 labels are not changed.** No CA1 label is changed or relabelled.
+
+## Keyword-in-context table
+
+Settings fixed before `final_06_kwic.py` was first run. The script does not run the dictionary: it uses the hits already logged in `data/hit_log_v1_2.csv`.
+
+- **Terms.** Every regulation_governance term of lexicon v1.2 and the 28 ambiguous terms.
+- **Source.** Every corpus document in `data/hit_log_v1_2.csv` except the 100 test documents, the 7 near-copies named in amendment 3, and any document in a near-duplicate cluster with a test document (`dataset/analysis/near_duplicate_clusters.csv`). The script applies all three rules and reports which rule removed each document.
+- **Window.** 8 words either side of the hit, within the same document. Words are the tokens of the dictionary's own spaCy tokenisation that contain at least one letter or digit, so punctuation and markdown symbols are not counted.
+- **Sampling.** For each term, up to 20 hits at random (seed 42). Where a term has hits in both chatbot and news documents, they are taken evenly: up to 10 from each, and if one source has fewer than 10 hits, the other source fills the remaining places.
+- **Columns.** term, frame, ambiguous flag, source type, doc id, context.
+- **Output.** `data/final_kwic_v1_2.csv`. `data/` is git-ignored because the table holds corpus text; nothing from it goes into the repo.
+
+A word with fewer than 10 contexts in this table is kept unchanged unless the dev errors give separate evidence against it.
