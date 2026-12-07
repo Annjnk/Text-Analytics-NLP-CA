@@ -1,0 +1,8 @@
+reference,innovation_opportunity,risk_safety,regulation_governance,rights_privacy,economy_labour,misinformation_integrity,none
+innovation_opportunity,1,3,1,0,0,0,0
+risk_safety,0,10,4,1,1,0,0
+regulation_governance,2,2,6,0,1,0,0
+rights_privacy,0,1,0,2,0,0,0
+economy_labour,1,1,3,0,6,0,0
+misinformation_integrity,0,0,1,0,0,2,0
+none,1,0,0,0,0,0,0

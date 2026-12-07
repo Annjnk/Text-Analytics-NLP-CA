@@ -115,3 +115,21 @@ Settings fixed before `final_06_kwic.py` was first run. The script does not run 
 - **Output.** `data/final_kwic_v1_2.csv`. `data/` is git-ignored because the table holds corpus text; nothing from it goes into the repo.
 
 A word with fewer than 10 contexts in this table is kept unchanged unless the dev errors give separate evidence against it.
+
+## Added after the dev sheets were labelled, before the two sheets were compared
+
+**Amendment 5.**
+
+1. **Final label.** Two people (A and B) label each excerpt alone. If they gave the same label, that is the final label. If they differ, A and B discuss the excerpt using `codebook_v2.md` only, and the result is the final label. If they cannot agree, C decides, and C sees only the excerpt text and the two labels, never the dictionary output. The number of excerpts resolved by agreement, by discussion and by C is reported. The dictionary's labels are not seen by anyone until the final labels are fixed. This applies to the dev and the test sets. H1, H2, H3 and the error taxonomy use the final labels.
+2. **Sensitivity for H1.** H1 is also reported on the dev excerpts that A and B labelled identically before any discussion.
+3. **Human-human kappa.** Cohen's kappa between A and B, computed on their labels before any discussion, is reported for the dev set and for the test set. It is the ceiling for the dictionary-vs-human kappa. It is not a threshold, and no decision depends on it.
+4. **Unclear excerpts.** There is no unclear category. Each labeller picks the best-fitting frame and notes the excerpt id in the notes column. Flagged excerpts stay in every analysis, and agreement is also reported without them. The "skip" rule in the codebook is unchanged: skipped excerpts are missing in the scoring, and their number is reported.
+
+## Added after the dev final labels were set, before the dictionary was run on dev
+
+**Amendment 6.**
+
+1. The dev final labels were set as amendment 5 says: A and B discussed each disagreement using the codebook only, and C decided the ones they could not agree on. C saw only the excerpt text, the two original labels and the codebook, and no dictionary output.
+2. Before that discussion, C had given a set of labels for all 22 disagreements. A and B did not see them before or during their discussion. That earlier set was not used as the final labels and is kept outside the repository as a record.
+3. The counts by resolved_by (agreement, discussion, C) and by whether the final label equals A's, B's or neither are reported in the paper.
+4. Amendment 5 is unchanged for the test set.

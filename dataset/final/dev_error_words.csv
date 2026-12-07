@@ -1,0 +1,148 @@
+term,frame,ambiguous,wrong_labels_caused,wrong_labels_pushed,hits_for_wrong_frame,hits_in_wrong_label_excerpts,right_labels_supported,right_labels_needed,excerpts
+safety,risk_safety,False,1,3,10,22,8,0,22
+potential,innovation_opportunity,True,1,4,8,14,0,0,19
+standard,regulation_governance,True,1,4,5,13,3,1,19
+industry,economy_labour,True,1,2,4,8,0,0,13
+cost,economy_labour,True,1,1,1,5,4,1,10
+risk,risk_safety,False,0,5,8,18,6,1,24
+governance,regulation_governance,False,0,5,9,15,3,3,14
+innovation,innovation_opportunity,False,0,1,1,12,1,0,21
+framework,regulation_governance,True,0,5,7,10,4,1,16
+oversight,regulation_governance,False,0,6,7,10,2,0,18
+benefit,innovation_opportunity,True,0,1,4,7,0,0,12
+regulatory,regulation_governance,False,0,4,4,7,3,1,15
+security,risk_safety,True,0,2,5,7,6,0,10
+market,economy_labour,True,0,1,2,6,3,0,10
+safe,risk_safety,True,0,3,3,6,2,0,6
+start up,innovation_opportunity,False,0,1,6,6,0,0,1
+transparency,regulation_governance,False,0,3,4,6,3,1,12
+compliance,regulation_governance,False,0,2,2,5,0,0,6
+economic,economy_labour,False,0,0,0,5,4,0,11
+mitigate,risk_safety,False,0,2,2,5,2,0,11
+accountability,regulation_governance,False,0,2,2,4,2,1,10
+cybersecurity,risk_safety,False,0,3,3,4,0,0,4
+mandate,regulation_governance,True,0,3,4,4,1,0,9
+safeguard,risk_safety,False,0,1,1,4,3,0,10
+threat,risk_safety,False,0,2,2,4,1,0,6
+accountable,regulation_governance,False,0,3,3,3,1,0,7
+displacement,economy_labour,False,0,1,1,3,1,0,4
+enforcement,regulation_governance,False,0,2,2,3,0,0,3
+high stake,risk_safety,False,0,1,1,3,2,0,5
+human review,rights_privacy,False,0,0,0,3,1,1,3
+investor,economy_labour,False,0,1,1,3,0,0,3
+job,economy_labour,True,0,1,1,3,1,0,4
+mandatory,regulation_governance,False,0,3,3,3,0,0,7
+progress,innovation_opportunity,True,0,0,0,3,1,0,9
+regulator,regulation_governance,False,0,1,1,3,3,0,9
+startup,innovation_opportunity,False,0,1,1,3,0,0,5
+approval,regulation_governance,True,0,1,2,2,0,0,2
+authority,regulation_governance,True,0,1,1,2,3,1,5
+beneficial,innovation_opportunity,False,0,0,0,2,1,0,5
+compete,economy_labour,False,0,0,0,2,3,0,6
+competitive,economy_labour,False,0,0,0,2,1,0,5
+creator,rights_privacy,False,0,1,1,2,0,0,4
+danger,risk_safety,False,0,1,1,2,0,0,3
+enforce,regulation_governance,False,0,2,2,2,0,0,3
+guardrail,risk_safety,False,0,1,1,2,0,0,3
+hallucination,misinformation_integrity,False,0,0,0,2,0,0,2
+harm,risk_safety,False,0,0,0,2,2,1,5
+harmful,risk_safety,False,0,0,0,2,2,0,6
+human intervention,regulation_governance,False,0,1,1,2,0,0,3
+international cooperation,regulation_governance,False,0,1,1,2,1,0,3
+invest,economy_labour,True,0,0,0,2,3,1,5
+investment,economy_labour,False,0,0,0,2,0,0,2
+malfunction,risk_safety,False,0,0,0,2,0,0,1
+opportunity,innovation_opportunity,False,0,1,2,2,0,0,1
+penalty,regulation_governance,False,0,1,2,2,0,0,1
+privacy,rights_privacy,False,0,0,0,2,1,0,5
+accident,risk_safety,False,0,1,1,1,1,0,2
+advancement,innovation_opportunity,False,0,0,0,1,1,0,6
+audit,regulation_governance,False,0,0,0,1,0,0,1
+automation,economy_labour,False,0,0,0,1,1,0,2
+catastrophic,risk_safety,False,0,0,0,1,3,0,4
+child,rights_privacy,True,0,1,1,1,0,0,2
+chip,economy_labour,True,0,0,0,1,0,0,1
+competition,economy_labour,True,0,0,0,1,0,0,2
+consent,rights_privacy,True,0,0,0,1,1,0,2
+copyright,rights_privacy,False,0,0,0,1,0,0,2
+creative,innovation_opportunity,False,0,0,0,1,0,0,2
+dangerous,risk_safety,False,0,0,0,1,2,0,4
+deepfake,misinformation_integrity,False,0,0,0,1,1,0,3
+dignity,rights_privacy,False,0,0,0,1,0,0,2
+discriminate,rights_privacy,False,0,0,0,1,0,0,1
+discrimination,rights_privacy,False,0,0,0,1,0,0,1
+election,misinformation_integrity,True,0,0,0,1,0,0,1
+employment,economy_labour,False,0,0,0,1,0,0,1
+existential,risk_safety,False,0,0,0,1,1,0,4
+experiment,innovation_opportunity,False,0,1,1,1,1,0,2
+export control,economy_labour,False,0,0,0,1,0,0,1
+fabricate,misinformation_integrity,False,0,0,0,1,1,0,2
+failure,risk_safety,True,0,0,0,1,2,0,3
+fall behind,economy_labour,False,0,0,0,1,0,0,1
+false,misinformation_integrity,True,0,0,0,1,1,0,3
+fatal,risk_safety,False,0,0,0,1,0,0,1
+fraud,misinformation_integrity,False,0,0,0,1,0,0,1
+human right,rights_privacy,False,0,0,0,1,1,0,2
+intellectual property,rights_privacy,False,0,0,0,1,0,0,1
+invent,innovation_opportunity,False,0,0,0,1,0,0,1
+labour,economy_labour,False,0,0,0,1,0,0,1
+legislation,regulation_governance,False,0,0,0,1,1,0,3
+liability,regulation_governance,False,0,1,1,1,0,0,1
+misinformation,misinformation_integrity,False,0,0,0,1,2,0,4
+mislead,misinformation_integrity,False,0,0,0,1,0,0,1
+misuse,risk_safety,False,0,0,0,1,3,0,4
+oversee,regulation_governance,False,0,1,1,1,1,0,3
+profile,rights_privacy,True,0,0,0,1,0,0,1
+profit,economy_labour,False,0,0,0,1,0,0,1
+research and development,innovation_opportunity,False,0,0,0,1,0,0,2
+supply chain,economy_labour,False,0,0,0,1,0,0,2
+surveillance,rights_privacy,False,0,0,0,1,1,0,3
+transform,innovation_opportunity,False,0,0,0,1,0,0,1
+transformative,innovation_opportunity,False,0,0,0,1,0,0,3
+weapon,risk_safety,False,0,1,1,1,1,0,3
+workforce,economy_labour,False,0,0,0,1,1,0,2
+anonymise,rights_privacy,False,0,0,0,0,0,0,1
+anonymize,rights_privacy,False,0,0,0,0,0,0,1
+antitrust,economy_labour,False,0,0,0,0,0,0,1
+biometric,rights_privacy,False,0,0,0,0,1,0,1
+breakthrough,innovation_opportunity,False,0,0,0,0,1,0,1
+civil liberty,rights_privacy,False,0,0,0,0,1,0,1
+competitiveness,economy_labour,False,0,0,0,0,1,0,1
+creativity,innovation_opportunity,False,0,0,0,0,0,0,1
+credibility,misinformation_integrity,False,0,0,0,0,1,0,1
+cyberattack,risk_safety,False,0,0,0,0,2,0,2
+deceive,misinformation_integrity,False,0,0,0,0,1,0,1
+deception,misinformation_integrity,False,0,0,0,0,1,0,1
+disclosure,regulation_governance,True,0,0,0,0,1,0,1
+discovery,innovation_opportunity,False,0,0,0,0,1,1,1
+disinformation,misinformation_integrity,False,0,0,0,0,1,0,2
+displace,economy_labour,False,0,0,0,0,1,0,1
+dominance,economy_labour,False,0,0,0,0,0,0,1
+dominate,economy_labour,False,0,0,0,0,1,1,1
+economy,economy_labour,False,0,0,0,0,1,0,1
+facial recognition,rights_privacy,False,0,0,0,0,1,0,1
+fact check,misinformation_integrity,False,0,0,0,0,1,0,1
+fake,misinformation_integrity,True,0,0,0,0,2,0,3
+falsehood,misinformation_integrity,False,0,0,0,0,1,0,1
+freedom,rights_privacy,True,0,0,0,0,1,0,2
+innovate,innovation_opportunity,False,0,0,0,0,0,0,1
+integrity,misinformation_integrity,False,0,0,0,0,1,0,2
+jurisdiction,regulation_governance,False,0,0,0,0,1,0,2
+labor,economy_labour,False,0,0,0,0,1,0,1
+lawsuit,regulation_governance,False,0,0,0,0,0,0,1
+legislative,regulation_governance,False,0,0,0,0,1,0,2
+manipulation,misinformation_integrity,False,0,0,0,0,0,0,1
+marginalize,rights_privacy,False,0,0,0,0,1,0,1
+mitigation,risk_safety,False,0,0,0,0,1,0,1
+productivity,economy_labour,False,0,0,0,0,2,0,2
+public discourse,misinformation_integrity,False,0,0,0,0,1,0,1
+reliability,risk_safety,False,0,0,0,0,2,0,2
+restriction,regulation_governance,True,0,0,0,0,0,0,3
+revenue,economy_labour,False,0,0,0,0,2,0,2
+synthetic medium,misinformation_integrity,False,0,0,0,0,1,0,1
+thrive,innovation_opportunity,False,0,0,0,0,1,0,2
+unemployment,economy_labour,False,0,0,0,0,1,0,1
+unintended,risk_safety,False,0,0,0,0,2,0,2
+unpredictable,risk_safety,False,0,0,0,0,1,0,1
+vulnerability,risk_safety,False,0,0,0,0,5,0,6
+worker,economy_labour,False,0,0,0,0,3,0,3
