@@ -1,0 +1,29 @@
+{
+  "_note": "Fixed before the test set is unlocked (pre-registration item 8 in dataset/analysis/DECISIONS.md). Read by final_13_bert_contexts.py, final_14_bert_v2_1.py and v21.py. Do not edit after the test set is unlocked.",
+  "hard_words": [],
+  "hard_words_rule": "Terms of the frozen v2.0 lexicon that are unchanged from v1.2 (same frame, not dropped, phrased, moved or added) and on the v2.0 ambiguous list, ranked by wrong_labels_pushed in dataset/final/dev_error_words.csv, then hits_for_wrong_frame, then alphabetically; the first 5 that have at least lines_per_word usable contexts. final_13_bert_contexts.py applies the rule once and writes the result into hard_words; after that the list is only read.",
+  "model": {
+    "name": "google-bert/bert-base-uncased",
+    "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "embedding": "mean of the last 4 hidden layers, averaged over the word pieces of the target word",
+    "max_tokens": 128,
+    "context_words_each_side": 40
+  },
+  "classifier": {
+    "type": "sklearn LogisticRegression, one model per hard word",
+    "C": 1.0,
+    "class_weight": "balanced",
+    "max_iter": 2000,
+    "cv": "StratifiedGroupKFold, 5 folds, groups = doc_id, shuffle, seed 42",
+    "threshold": 0.5
+  },
+  "lines": {
+    "lines_per_word": 70,
+    "max_lines_per_document": 2,
+    "balance": "half chatbot, half news; if one source has too few, the other fills the remaining places",
+    "second_labeller_share": 0.2,
+    "seed": 42,
+    "source": "data/hit_log_v1_2.csv: dev documents and documents in no excerpt only; test documents and their near-copies are not in the log (amendment 3)"
+  },
+  "v2_1_rule": "v2.1 = frozen v2.0, except that a hit of a hard word is dropped when the word's classifier gives P(frame sense) < threshold for that occurrence. Everything else (none rule, ties) is as in v2.0."
+}

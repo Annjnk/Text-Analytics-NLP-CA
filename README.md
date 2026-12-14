@@ -110,6 +110,32 @@ Run the notebooks in this order. Every notebook reads its paths from `config.jso
 
 Step 3 (`02_chatbot_text_analysis.ipynb`) also runs on the chatbot answers alone. Steps 4 to 11 need `data/news_clean.csv` (steps 5, 8 and 11 also `data/scraped.csv`, step 9 also the dataset file `data/genai_gdelt_articles.parquet`): without it each of them stops at its first cell with a message that names the missing file, before reading or writing anything, so the committed tables in `dataset/analysis/` are never overwritten. Steps 9 and 10 also use the labelled sheets in `data/` (see `dataset/frames/validation_instructions.md` and `dataset/frames/stance_codebook.md`). Without them, those notebooks run their tests on dummy labels and skip the real scores.
 
+## Final project (CA2): word-level fixes to the dictionary
+
+The plan, hypotheses and every later change are in `dataset/analysis/DECISIONS.md`. Run the scripts from the repository root, in this order. Files in `data/` are git-ignored because they hold corpus text; everything in `dataset/final/` is committed.
+
+| Step | Script | What it does | Main outputs |
+|---|---|---|---|
+| F1 | `final_01_draw_excerpts.py` | Draws the 150 excerpts (seed 42) and splits them into 50 dev and 100 test | `data/final_sheet_*.csv`, `dataset/final/excerpt_manifest.csv` |
+| F2 | `final_02_check_framescore.py` | Checks that the hit-logging scorer gives the CA1 numbers | `dataset/final/framescore_v1_2_regression.csv` |
+| F3 | `final_03_hit_log.py` | Logs every v1.2 hit in the documents the word work may use (no test documents) | `data/hit_log_v1_2.csv`, `dataset/final/hit_summary_v1_2.csv` |
+| F4 | `final_04_ca1_error_table.py` | Which words caused the CA1 wrong labels | `dataset/final/ca1_error_*` |
+| F5 | `final_05_check_val_vs_test.py` | Checks that no CA1 validation document is a test document or a near-copy of one | printed check |
+| F6 | `final_06_kwic.py` | Keyword-in-context table for the governance and ambiguous terms | `data/final_kwic_v1_2.csv` |
+| F7–F9 | `final_07_…`, `final_08_…`, `final_09_…` | Dev labeller agreement, the dev final-label file, and its checks | `dataset/final/dev_labeller_agreement.md`, `data/dev_final_labels.csv` |
+| F10 | `final_10_dev_dictionary_v1_2.py` | v1.2 on dev, error table, H1 | `dataset/final/dev_*` |
+| F11 | `final_11_v2_candidates.py` | Lists every word that could be changed for v2.0 | `data/v2_candidates.md` |
+| F12 | `final_12_build_v2_0.py` | Builds v2.0 from `dataset/final/v2_0_decisions.csv`, writes the changelog, compares v1.2 and v2.0 on dev. Then `--sign-off NAME` and `--freeze` | `dataset/frames/frame_keywords_v2_0.json`, `dataset/final/CHANGELOG_v2_0.md`, `dev_v2_0_agreement.md`, `v2_0_freeze.md` |
+| F13 | `final_13_bert_contexts.py` | Picks the 5 hard words (rule in `dataset/final/bert_setup.json`) and writes the BERT labelling sheets | `data/bert_lines_C.csv`, `data/bert_lines_B.csv`, `dataset/final/bert_lines_manifest.csv` |
+| F14 | `final_14_bert_v2_1.py` | C vs B agreement, BERT + logistic regression per word (folds grouped by document), v2.0 vs v2.1 on dev | `dataset/final/bert_v2_1_models.joblib`, `bert_v2_1_results.md` |
+| F15 | `final_15_rerun_ca1_h3.py --lexicon <file>` | H3: rescores the whole corpus and reruns the CA1 tests. With v1.2 it must reproduce CA1 exactly | `dataset/final/h3_before_after_<version>.md`, `h3_*.csv` |
+
+**Order that matters.** F12 to F14 use dev and non-test documents only. v2.0 is frozen (F12 `--freeze`, then a git tag `lexicon-v2.0`), and `bert_setup.json` is final, before anyone scores the test excerpts. v2.1 is used through `v21.py` (`v21.label_texts(texts)`), so the test scoring runs exactly the same check as F14.
+
+The labelled sheets (`data/final_sheet_dev_*.csv`, `data/dev_final_labels.csv`, `data/bert_lines_*.csv`) are not in the repository. Without them, the scripts that need them stop with a message that names the missing file, before writing anything.
+
+F13 and F14 need three extra packages, listed in `requirements.txt`: `torch`, `transformers` and `joblib`. F14 downloads `bert-base-uncased` (about 440 MB) at the revision pinned in `bert_setup.json`, and runs on a CPU in a few minutes.
+
 ## Reproducibility
 
 - Random seed 42 for sampling, rarefaction (1,000 draws at K = 5) and the 5,000-draw cluster bootstrap.

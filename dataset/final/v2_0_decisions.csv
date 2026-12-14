@@ -1,0 +1,14 @@
+term,frame,action,phrases,new_frame,k,reason,source
+potential,innovation_opportunity,drop,,,,"Mostly an adjective in front of a risk (potential harm, potential misuse), not the opportunity sense; causes dev error 1084 and removing it breaks nothing",dev:1084;kwic
+industry,economy_labour,drop,,,,"Names the AI sector or its actors (industry leaders, telco industry) rather than jobs or the economy; causes dev error 1051 and removing it breaks nothing",dev:1051;kwic
+legal,regulation_governance,add,,,,"Missing governance word (legal frameworks, legal duty); fixes dev error 1051 and breaks nothing; not one of the on-topic filter words",dev:1051
+safety,risk_safety,keep,,,,"Core word of the frame; its one dev error (1136) is a mixed text, not a wrong sense",dev:1136
+standard,regulation_governance,keep,,,,"Most contexts are rules or technical standards (governance sense); removing it fixes 1003 but breaks 1095",dev:1003;kwic
+cost,economy_labour,keep,,,,"Contexts are economic (compliance costs, lower costs for consumers); removing it fixes 1051 but breaks 1085",dev:1051;kwic
+governance,regulation_governance,keep,,,,"Governance sense in the KWIC contexts; removing it breaks 3 dev labels",kwic
+framework,regulation_governance,keep,,,,"Mostly regulatory or legal frameworks; removing it breaks 1139",kwic
+oversight,regulation_governance,keep,,,,"Governance sense in all KWIC contexts checked; no dev error",kwic
+regulatory,regulation_governance,keep,,,,"Governance sense; removing it breaks 1095",kwic
+market,economy_labour,keep,,,,"Economic sense (AI market, market conditions); no dev error",kwic
+security,risk_safety,keep,,,,"Mostly national or cyber security; no dev error; left for the BERT check",kwic
+,,none_rule,,,1,"Keep the CA1 rule: k = 2 changes nothing on dev and k = 3 only fixes 1084, which dropping potential already fixes",
