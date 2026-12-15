@@ -1,0 +1,22 @@
+result,group,ca1_diff,ca1_lo,ca1_hi,diff,lo,hi,verdict
+balance score,Llama vs news,-0.0037,-0.0349,0.0266,-0.0114,-0.0477,0.0245,stays undetected
+balance score,Qwen vs news,0.0579,0.0372,0.0778,0.0559,0.0351,0.0774,holds
+balance score,chatbots pooled vs news,0.0271,0.0022,0.0507,0.0222,-0.0054,0.049,weakened
+innovation_opportunity share gap,Llama,0.0901,0.0429,0.1431,0.0649,0.0158,0.1223,holds
+risk_safety share gap,Llama,-0.0316,-0.0988,0.0507,-0.0191,-0.0928,0.0717,stays undetected
+regulation_governance share gap,Llama,0.0335,-0.0311,0.1003,0.0164,-0.0544,0.0897,stays undetected; shrinks
+rights_privacy share gap,Llama,0.0031,-0.0719,0.0946,0.0078,-0.0708,0.1039,stays undetected
+economy_labour share gap,Llama,-0.1141,-0.1876,-0.022,-0.0943,-0.1683,-0.0006,holds
+misinformation_integrity share gap,Llama,0.019,-0.0484,0.101,0.0244,-0.0468,0.1105,stays undetected
+innovation_opportunity share gap,Qwen,0.0477,0.0174,0.0772,0.0457,0.0157,0.0747,holds
+risk_safety share gap,Qwen,-0.002,-0.0503,0.0484,-0.0029,-0.0528,0.0488,stays undetected
+regulation_governance share gap,Qwen,0.0872,0.04,0.1312,0.0755,0.0233,0.1231,holds; shrinks
+rights_privacy share gap,Qwen,-0.0209,-0.0642,0.0309,-0.0209,-0.0643,0.0305,stays undetected
+economy_labour share gap,Qwen,-0.1135,-0.1716,-0.0413,-0.0995,-0.1583,-0.0269,holds
+misinformation_integrity share gap,Qwen,0.0014,-0.0457,0.0579,0.0021,-0.0447,0.0584,stays undetected
+innovation_opportunity share gap,chatbots pooled,0.0689,0.0321,0.1077,0.0553,0.0171,0.0967,holds
+risk_safety share gap,chatbots pooled,-0.0168,-0.0711,0.0463,-0.011,-0.0692,0.0569,stays undetected
+regulation_governance share gap,chatbots pooled,0.0603,0.0063,0.1136,0.0459,-0.0129,0.1039,weakened; shrinks
+rights_privacy share gap,chatbots pooled,-0.0089,-0.0672,0.0626,-0.0066,-0.0667,0.067,stays undetected
+economy_labour share gap,chatbots pooled,-0.1138,-0.1792,-0.0326,-0.0969,-0.1629,-0.0132,holds
+misinformation_integrity share gap,chatbots pooled,0.0102,-0.0466,0.0786,0.0132,-0.0456,0.0832,stays undetected
