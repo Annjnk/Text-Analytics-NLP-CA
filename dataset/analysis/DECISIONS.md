@@ -139,3 +139,9 @@ A word with fewer than 10 contexts in this table is kept unchanged unless the de
 **Amendment 7.**
 
 The cross-validation groups of the BERT check (`cv` in `dataset/final/bert_setup.json`) were `doc_id`. Chatbot answers to the same prompt share wording, so the groups are now `question_id` for chatbot lines and `doc_id` for news lines. The reason is that otherwise the cross-validation score would be inflated for words with mostly chatbot lines, such as mandate.
+
+## Added before the test set is unlocked
+
+**Amendment 8.**
+
+In the paired bootstrap of item 4, a draw in which the kappa of either version is undefined is skipped: it is left out of the kappa interval, and the number of skipped draws is reported. Item 4 names v1.2 versus v2.0; the v2.1 versus v2.0 comparison uses the same bootstrap and the same McNemar test by extension.

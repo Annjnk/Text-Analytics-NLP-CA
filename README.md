@@ -129,12 +129,15 @@ The plan, hypotheses and every later change are in `dataset/analysis/DECISIONS.m
 | F13 | `final_13_bert_contexts.py` | Picks the 5 hard words (rule in `dataset/final/bert_setup.json`) and writes the BERT labelling sheets | `data/bert_lines_C.csv`, `data/bert_lines_B.csv`, `dataset/final/bert_lines_manifest.csv` |
 | F14 | `final_14_bert_v2_1.py` | C vs B agreement, BERT + logistic regression per word (folds grouped by document), v2.0 vs v2.1 on dev | `dataset/final/bert_v2_1_models.joblib`, `bert_v2_1_results.md` |
 | F15 | `final_15_rerun_ca1_h3.py --lexicon <file>` | H3: rescores the whole corpus and reruns the CA1 tests. With v1.2 it must reproduce CA1 exactly | `dataset/final/h3_before_after_<version>.md`, `h3_*.csv` |
+| F17 | `final_17_test_final_labels.py` | Builds the test final-label file from the two test sheets and `data/test_agreed_labels.csv` (discussion and C), with the same checks as on dev | `data/test_final_labels.csv` |
+| F18 | `final_18_test_labeller_agreement.py` | Test labeller agreement before discussion (A vs B, the ceiling for kappa), and the counts resolved by discussion and by C | `dataset/final/test_labeller_agreement.md` |
+| F16 | `final_16_score_test.py --dry-run`, then `--unlock` | H2 and the test results: v1.2, v2.0 and v2.1 against the test final labels (agreement, kappa, labels changed, McNemar and paired bootstrap), chatbots and news, precision and recall per label, ablation. `--dry-run` runs on dev and must give the dev numbers; `--unlock` scores the test set once, from a clean commit with the frozen tags and hashes | `dataset/final/test_scores.md`, `test_scores_*.csv` |
 
-**Order that matters.** F12 to F14 use dev and non-test documents only. v2.0 is frozen (F12 `--freeze`, then a git tag `lexicon-v2.0`), and `bert_setup.json` is final, before anyone scores the test excerpts. v2.1 is used through `v21.py` (`v21.label_texts(texts)`), so the test scoring runs exactly the same check as F14.
+**Order that matters.** F12 to F14 use dev and non-test documents only. v2.0 is frozen (F12 `--freeze`, then a git tag `lexicon-v2.0`), and `bert_setup.json` is final, before anyone scores the test excerpts. v2.1 is used through `v21.py` (`v21.label_texts(texts)`), so the test scoring runs exactly the same check as F14. F17 and F18 come before F16, which is run once with `--unlock`, after its `--dry-run` on dev.
 
-The labelled sheets (`data/final_sheet_dev_*.csv`, `data/dev_final_labels.csv`, `data/bert_lines_*.csv`) are not in the repository. Without them, the scripts that need them stop with a message that names the missing file, before writing anything.
+The labelled sheets (`data/final_sheet_dev_*.csv`, `data/dev_final_labels.csv`, `data/bert_lines_*.csv`, `data/final_sheet_test_*.csv`, `data/test_agreed_labels.csv`, `data/test_final_labels.csv`) are not in the repository. Without them, the scripts that need them stop with a message that names the missing file, before writing anything.
 
-F13 and F14 need three extra packages, listed in `requirements.txt`: `torch`, `transformers` and `joblib`. F14 downloads `bert-base-uncased` (about 440 MB) at the revision pinned in `bert_setup.json`, and runs on a CPU in a few minutes.
+F13, F14 and F16 need three extra packages, listed in `requirements.txt`: `torch`, `transformers` and `joblib`. F14 downloads `bert-base-uncased` (about 440 MB) at the revision pinned in `bert_setup.json`, and runs on a CPU in a few minutes.
 
 ## Reproducibility
 

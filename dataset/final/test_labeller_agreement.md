@@ -1,6 +1,6 @@
 # Test labels: agreement between labellers A and B before discussion
 
-Amendment 5, item 3, in `dataset/analysis/DECISIONS.md`. Produced by `final_12_test_labeller_agreement.py` from the two labelled test sheets, which are git-ignored. Labels are as given before any discussion; the dictionary was not run on any test excerpt and no dictionary output was used or shown. Same definitions as the dev report: `agreement.py`, labels = the six frames and none, `skip` counted as missing. No decision depends on this kappa.
+Amendment 5, item 3, in `dataset/analysis/DECISIONS.md`. Produced by `final_18_test_labeller_agreement.py` from the two labelled test sheets, which are git-ignored. Labels are as given before any discussion; the dictionary was not run on any test excerpt and no dictionary output was used or shown. Same definitions as the dev report: `agreement.py`, labels = the six frames and none, `skip` counted as missing. No decision depends on this kappa.
 
 | measure | value |
 |---|---|
@@ -12,8 +12,9 @@ Amendment 5, item 3, in `dataset/analysis/DECISIONS.md`. Produced by `final_12_t
 | chatbot: same label, kappa | 30 of 50, 0.512 |
 | news: same label, kappa | 35 of 50, 0.642 |
 | excerpts flagged in notes | none (neither sheet has a notes column) |
-| resolved by discussion | not yet done |
-| resolved by C | not yet done |
+| resolved by discussion | 32 |
+| resolved by C | 3 |
+| final label equals A / B / neither (of the 35 disagreements) | 24 / 8 / 3 |
 
 No excerpt was flagged, so agreement without flagged excerpts is the same as above.
 
