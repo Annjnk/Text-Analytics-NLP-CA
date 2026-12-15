@@ -145,3 +145,13 @@ The cross-validation groups of the BERT check (`cv` in `dataset/final/bert_setup
 **Amendment 8.**
 
 In the paired bootstrap of item 4, a draw in which the kappa of either version is undefined is skipped: it is left out of the kappa interval, and the number of skipped draws is reported. Item 4 names v1.2 versus v2.0; the v2.1 versus v2.0 comparison uses the same bootstrap and the same McNemar test by extension.
+
+## Added after the first test run, because its final labels were wrong
+
+**Amendment 9.**
+
+1. The first test run (commit `1e0fbe2`, outputs now in `dataset/final/test_run1_wrong_labels/`) scored the test set against wrong final labels. The two "original" test sheets it read were copies in which each labeller had already changed some labels after the discussion (Uuga 15, Anujin 17), so 32 disagreements were counted as agreements, and the final labels of the 35 rows left over did not come from the discussion record. Its human-human figure (65 of 100, kappa 0.583) is agreement after these changes, not before discussion.
+2. The labels before discussion are the first sheets sent (Uuga's of 11 Dec, Anujin's original labels). Two separate records give the same labels: 33 of 100 agreed, and the same 67 disagreements.
+3. The discussion record is `test_disagreements_to_discuss1.xlsx` (shared folder, 14 Dec), with the labellers' comments. It gives a final label for all 67 disagreements: 62 agreed in discussion, 4 decided by C (1010, 1115, 1124, 1144), and 1 with a final label but no entry in the resolved_by column (1147), counted as discussion.
+4. `data/final_sheet_test_uuga.csv`, `data/final_sheet_test_anujin.csv` and `data/test_agreed_labels.csv` were rebuilt from these records, and F17, F18 and F16 were run again in that order. Nothing else changed: the lexicons, classifiers, settings and scripts are the frozen ones.
+5. The first run's scores had been seen before this was found. The error was found by comparing the label files with the discussion record, not from the scores, and the new labels were fixed before the second run. Both runs are kept in the repository and reported. The second run is the result.
