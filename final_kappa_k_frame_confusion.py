@@ -19,4 +19,8 @@ print("same label:", same.sum(), f"({same.mean():.1%})")
 print("kappa:", round(cohen_kappa_score(m["human_frame_A"], m["human_frame_B"], labels=LABELS), 3))
 
 
-m[~same]
+pd.DataFrame({"metric": ["excerpts", "same_label", "percent_agreement", "cohen_kappa"],
+              "value": [len(m), int(same.sum()), round(same.mean(), 3),
+                        round(cohen_kappa_score(m["human_frame_A"], m["human_frame_B"], labels=LABELS), 3)]}
+            ).to_csv("final_kappa_k_frame.csv", index=False)
+m[~same].to_csv("final_kappa_k_frame_disagreements.csv", index=False)
