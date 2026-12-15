@@ -1,0 +1,4 @@
+comparison,diff,lo,hi
+Llama vs news,-0.0037,-0.0349,0.0266
+Qwen vs news,0.0579,0.0372,0.0778
+chatbots pooled vs news,0.0271,0.0022,0.0507
