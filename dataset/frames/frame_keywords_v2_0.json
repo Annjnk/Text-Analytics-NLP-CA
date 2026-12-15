@@ -1,0 +1,821 @@
+{
+  "version": "2.0",
+  "written_before_scoring": true,
+  "matching": "spaCy lemmas, lower-case, alphabetic tokens; multi-word terms are matched as consecutive lemmas",
+  "design_notes": [
+    "Each term belongs to exactly one frame, so one word can never count twice.",
+    "Topic-defining words are left out because they occur in almost every text about AI regulation and would swamp the regulation/governance frame: regulate, regulation, rule, law, government, policy, AI, artificial intelligence. That frame is represented by institutions and mechanisms (regulator, oversight, enforcement, compliance, audit...).",
+    "Very general words are left out because they fit several frames: trust, ethical, protect, fair (alone), growth, development, public, society.",
+    "Frames are counted by emphasis, not by stance: 'stifle innovation' counts towards innovation/opportunity because the text is talking about innovation.",
+    "Prompts contain some of these words (safety testing, personal data, facial recognition, false information). Chatbot answers echo them. This is checked separately in a robustness run that ignores terms present in the answer's own prompt.",
+    "Removed as too ambiguous in news text: report, fine, monitor, tracking, capital.",
+    "Method rules for the scorer: normalise hyphens to spaces before tokenising (start-up, high-stakes, fact-check); PhraseMatcher on lemmas; longest match wins (spaCy filter_spans) so sub-phrases never double count.",
+    "v1.1 edits followed an audit of hit counts on the 216 chatbot answers (no news text, no entropy comparison between chatbot and news was run). Say this in the report: the lexicon was refined once, after an audit, before any H1-H3 statistics."
+  ],
+  "frames": {
+    "innovation_opportunity": [
+      "innovation",
+      "innovate",
+      "innovative",
+      "opportunity",
+      "breakthrough",
+      "advancement",
+      "discovery",
+      "cutting edge",
+      "pioneer",
+      "unlock",
+      "flourish",
+      "thrive",
+      "creativity",
+      "creative",
+      "invent",
+      "invention",
+      "experiment",
+      "experimentation",
+      "startup",
+      "start up",
+      "transformative",
+      "transform",
+      "benefit",
+      "beneficial",
+      "progress",
+      "new product",
+      "research and development"
+    ],
+    "risk_safety": [
+      "risk",
+      "danger",
+      "dangerous",
+      "harm",
+      "harmful",
+      "safety",
+      "safe",
+      "unsafe",
+      "hazard",
+      "threat",
+      "catastrophic",
+      "accident",
+      "malfunction",
+      "failure",
+      "unintended",
+      "misuse",
+      "high stakes",
+      "vulnerability",
+      "existential",
+      "safeguard",
+      "mitigate",
+      "mitigation",
+      "weapon",
+      "cyberattack",
+      "injury",
+      "fatal",
+      "unpredictable",
+      "reliability",
+      "robustness",
+      "adverse",
+      "security",
+      "cybersecurity",
+      "guardrail"
+    ],
+    "regulation_governance": [
+      "regulator",
+      "regulatory",
+      "oversight",
+      "enforcement",
+      "enforce",
+      "compliance",
+      "comply",
+      "accountability",
+      "accountable",
+      "transparency",
+      "audit",
+      "certification",
+      "standard",
+      "authority",
+      "framework",
+      "treaty",
+      "international cooperation",
+      "harmonize",
+      "jurisdiction",
+      "legislation",
+      "legislate",
+      "legislature",
+      "statute",
+      "mandate",
+      "mandatory",
+      "penalty",
+      "sanction",
+      "governance",
+      "policymaker",
+      "lawmaker",
+      "liability",
+      "liable",
+      "approval",
+      "disclosure",
+      "legislative",
+      "oversee",
+      "lawsuit",
+      "human intervention",
+      "restriction",
+      "legal"
+    ],
+    "rights_privacy": [
+      "privacy",
+      "personal data",
+      "data protection",
+      "surveillance",
+      "consent",
+      "civil liberty",
+      "human right",
+      "fundamental right",
+      "civil right",
+      "freedom",
+      "dignity",
+      "discrimination",
+      "discriminate",
+      "equality",
+      "stereotype",
+      "facial recognition",
+      "biometric",
+      "sensitive data",
+      "anonymise",
+      "anonymize",
+      "marginalize",
+      "human review",
+      "copyright",
+      "intellectual property",
+      "creator",
+      "child",
+      "child safety",
+      "profiling",
+      "anonymity"
+    ],
+    "economy_labour": [
+      "economy",
+      "economic",
+      "competition",
+      "competitive",
+      "competitiveness",
+      "compete",
+      "market",
+      "monopoly",
+      "antitrust",
+      "dominate",
+      "dominance",
+      "job",
+      "employment",
+      "unemployment",
+      "worker",
+      "labour",
+      "labor",
+      "workforce",
+      "wage",
+      "productivity",
+      "automation",
+      "displace",
+      "displacement",
+      "layoff",
+      "gdp",
+      "investment",
+      "invest",
+      "investor",
+      "cost",
+      "profit",
+      "revenue",
+      "trade",
+      "tariff",
+      "outsource",
+      "offshore",
+      "relocate",
+      "small business",
+      "global race",
+      "fall behind",
+      "supply chain",
+      "chip",
+      "semiconductor",
+      "export control",
+      "subsidy",
+      "trade union"
+    ],
+    "misinformation_integrity": [
+      "misinformation",
+      "disinformation",
+      "deepfake",
+      "fake",
+      "false",
+      "falsehood",
+      "hallucination",
+      "hallucinate",
+      "fabricate",
+      "fabrication",
+      "propaganda",
+      "manipulation",
+      "deceive",
+      "deception",
+      "deceptive",
+      "mislead",
+      "credibility",
+      "authenticity",
+      "authentic",
+      "fact check",
+      "watermark",
+      "provenance",
+      "integrity",
+      "election",
+      "public discourse",
+      "synthetic media",
+      "impersonate",
+      "impersonation",
+      "scam",
+      "fraud",
+      "fact checker"
+    ]
+  },
+  "ambiguous_terms": [
+    "market",
+    "cost",
+    "standard",
+    "authority",
+    "framework",
+    "progress",
+    "benefit",
+    "failure",
+    "safe",
+    "false",
+    "fake",
+    "election",
+    "approval",
+    "trade",
+    "invest",
+    "job",
+    "freedom",
+    "consent",
+    "disclosure",
+    "mandate",
+    "competition",
+    "security",
+    "profiling",
+    "child",
+    "chip",
+    "restriction"
+  ],
+  "ambiguous_terms_note": "Common in ordinary news or everyday speech. The main analysis keeps them; a robustness run drops them to check that results do not depend on them.",
+  "jurisdiction_terms": {
+    "note": "Names of places, laws and institutions. NOT scored as frames; kept separate so the region comparison (H3) is not circular.",
+    "terms": [
+      "gdpr",
+      "ai act",
+      "digital services act",
+      "eu",
+      "european union",
+      "brussels",
+      "european commission",
+      "ftc",
+      "congress",
+      "senate",
+      "white house",
+      "executive order",
+      "parliament",
+      "westminster",
+      "ofcom",
+      "ico",
+      "biden",
+      "trump",
+      "sunak",
+      "starmer",
+      "china",
+      "beijing"
+    ]
+  },
+  "date": "2026-12-15",
+  "signed_off": true,
+  "signed_off_by": "ANUJIN",
+  "changelog": {
+    "from": "1.0",
+    "to": "1.2",
+    "entries": [
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "innovation_opportunity",
+        "term": "scientific progress",
+        "reason": "Sub-phrase covered by 'progress' and by longest-match filtering."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "innovation_opportunity",
+        "term": "technological advancement",
+        "reason": "Sub-phrase covered by 'advancement' and by longest-match filtering."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "innovation_opportunity",
+        "term": "technological progress",
+        "reason": "Sub-phrase covered by 'progress' and by longest-match filtering."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "risk_safety",
+        "term": "alignment",
+        "reason": "Often 'policy alignment', not AI alignment."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "risk_safety",
+        "term": "cybersecurity",
+        "reason": "Topic with no home in v1.0 (risk)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "risk_safety",
+        "term": "security",
+        "reason": "Topic with no home in v1.0 (risk); on the ambiguous list ('national security')."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "regulation_governance",
+        "term": "agency",
+        "reason": "Often 'human agency'; also appears in the Q7 prompt (prompt echo)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "regulation_governance",
+        "term": "bureaucracy",
+        "reason": "Pejorative: measures stance, not topic (rare: 8 hits)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "regulation_governance",
+        "term": "legal framework",
+        "reason": "Sub-phrase covered by 'framework' and by longest-match filtering."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "regulation_governance",
+        "term": "licence",
+        "reason": "Second sense (data licensing)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "regulation_governance",
+        "term": "license",
+        "reason": "Second sense (data licensing)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "regulation_governance",
+        "term": "red tape",
+        "reason": "Pejorative: measures stance, not topic, which would make H2 partly circular (rare: 2 hits)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "rights_privacy",
+        "term": "autonomy",
+        "reason": "Generic; second sense (human agency)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "rights_privacy",
+        "term": "bias",
+        "reason": "Mostly political or model bias, a second meaning; the term with the most hits in the frame."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "rights_privacy",
+        "term": "gdpr",
+        "reason": "Moved to jurisdiction_terms so the region comparison (H3) is not circular."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "rights_privacy",
+        "term": "minority",
+        "reason": "Generic; second sense."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "rights_privacy",
+        "term": "child",
+        "reason": "Topic with no home in v1.0 (rights; also on the ambiguous list)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "rights_privacy",
+        "term": "child safety",
+        "reason": "Topic with no home in v1.0 (rights)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "rights_privacy",
+        "term": "copyright",
+        "reason": "Topic with no home in v1.0 (rights)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "rights_privacy",
+        "term": "creator",
+        "reason": "Topic with no home in v1.0 (rights)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "rights_privacy",
+        "term": "intellectual property",
+        "reason": "Topic with no home in v1.0 (rights)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "rights_privacy",
+        "term": "profile",
+        "reason": "Lemma of 'profiling' (rights); on the ambiguous list because of 'high-profile'."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "economy_labour",
+        "term": "chip",
+        "reason": "Topic with no home in v1.0 (economy); on the ambiguous list."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "economy_labour",
+        "term": "export control",
+        "reason": "Topic with no home in v1.0 (economy)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "economy_labour",
+        "term": "labor union",
+        "reason": "Labour topic."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "economy_labour",
+        "term": "labour union",
+        "reason": "Labour topic."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "economy_labour",
+        "term": "semiconductor",
+        "reason": "Topic with no home in v1.0 (economy)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "economy_labour",
+        "term": "subsidy",
+        "reason": "Topic with no home in v1.0 (economy)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "economy_labour",
+        "term": "supply chain",
+        "reason": "Topic with no home in v1.0 (economy)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "economy_labour",
+        "term": "trade union",
+        "reason": "Labour topic; plain 'union' is not used because of 'European Union'."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "misinformation_integrity",
+        "term": "manipulate",
+        "reason": "Generic; second sense."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "misinformation_integrity",
+        "term": "verification",
+        "reason": "Mostly age or identity verification, not misinformation."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed",
+        "frame": "misinformation_integrity",
+        "term": "verify",
+        "reason": "Mostly age or identity verification, not misinformation."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added",
+        "frame": "misinformation_integrity",
+        "term": "fact checker",
+        "reason": "Fact-checking variants (misinformation)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added to ambiguous list",
+        "frame": "",
+        "term": "child",
+        "reason": "Topic with no home in v1.0 (rights; also on the ambiguous list)."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added to ambiguous list",
+        "frame": "",
+        "term": "chip",
+        "reason": "Topic with no home in v1.0 (economy); on the ambiguous list."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added to ambiguous list",
+        "frame": "",
+        "term": "profile",
+        "reason": "Lemma of 'profiling' (rights); on the ambiguous list because of 'high-profile'."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "added to ambiguous list",
+        "frame": "",
+        "term": "security",
+        "reason": "Topic with no home in v1.0 (risk); on the ambiguous list ('national security')."
+      },
+      {
+        "version": "1.0 -> 1.1",
+        "action": "removed from ambiguous list",
+        "frame": "",
+        "term": "bias",
+        "reason": "Mostly political or model bias, a second meaning; the term with the most hits in the frame."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "removed",
+        "frame": "risk_safety",
+        "term": "catastrophe",
+        "reason": "Review A: zero hits in the first 300 words of all 420 news articles and all 216 chatbot answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "added",
+        "frame": "risk_safety",
+        "term": "guardrail",
+        "reason": "Review B: fires in 18 news chunks and 8 answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "removed",
+        "frame": "regulation_governance",
+        "term": "harmonise",
+        "reason": "Review A: zero hits in the first 300 words of all 420 news articles and all 216 chatbot answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "added",
+        "frame": "regulation_governance",
+        "term": "human intervention",
+        "reason": "Review B: human-oversight idea (7 news chunks, 3 answers)."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "added",
+        "frame": "regulation_governance",
+        "term": "lawsuit",
+        "reason": "Review B: legal enforcement (26 news chunks, 6 answers)."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "added",
+        "frame": "regulation_governance",
+        "term": "legislative",
+        "reason": "Review B: the lexicon had legislation/legislate/legislature but not this form (7 news chunks, 6 answers)."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "added",
+        "frame": "regulation_governance",
+        "term": "oversee",
+        "reason": "Review B: the lexicon had oversight but not the verb (6 news chunks, 14 answers)."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "added",
+        "frame": "regulation_governance",
+        "term": "restriction",
+        "reason": "Review B: restrictions on AI use (15 news chunks, 30 answers); also on the ambiguous list because it is common in everyday news."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "removed",
+        "frame": "rights_privacy",
+        "term": "due process",
+        "reason": "Review A: zero hits in the first 300 words of all 420 news articles and all 216 chatbot answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "removed",
+        "frame": "rights_privacy",
+        "term": "marginalise",
+        "reason": "Review A: zero hits in the first 300 words of all 420 news articles and all 216 chatbot answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "removed",
+        "frame": "rights_privacy",
+        "term": "right to explanation",
+        "reason": "Review A: zero hits in the first 300 words of all 420 news articles and all 216 chatbot answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "removed",
+        "frame": "rights_privacy",
+        "term": "vulnerable group",
+        "reason": "Review A: zero hits in the first 300 words of all 420 news articles and all 216 chatbot answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "added",
+        "frame": "rights_privacy",
+        "term": "anonymity",
+        "reason": "Review B: privacy topic (3 news chunks, 4 answers)."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "removed",
+        "frame": "economy_labour",
+        "term": "labor union",
+        "reason": "Review A: zero hits in the first 300 words of all 420 news articles and all 216 chatbot answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "removed",
+        "frame": "economy_labour",
+        "term": "labour union",
+        "reason": "Review A: zero hits in the first 300 words of all 420 news articles and all 216 chatbot answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "removed",
+        "frame": "misinformation_integrity",
+        "term": "information ecosystem",
+        "reason": "Review A: zero hits in the first 300 words of all 420 news articles and all 216 chatbot answers."
+      },
+      {
+        "version": "1.1 -> 1.2",
+        "action": "added to ambiguous list",
+        "frame": "",
+        "term": "restriction",
+        "reason": "Common in everyday news (travel, import restrictions); the robustness run drops it."
+      }
+    ],
+    "drafting_cleanup_before_v1_0": {
+      "removed": [
+        "report",
+        "fine",
+        "monitor",
+        "tracking",
+        "capital",
+        "pioneering",
+        "licensing",
+        "biased",
+        "profiling",
+        "misleading",
+        "civil liberties",
+        "progress (duplicate)"
+      ],
+      "reason": "Too ambiguous in news text (report, fine, monitor, tracking, capital) or redundant inflected forms removed (the scorer lemmatises terms)."
+    }
+  },
+  "based_on": {
+    "version": "1.2",
+    "file": "dataset/frames/frame_keywords.json",
+    "sha256": "14c79f9b9047fb53c7337f53a8158a1ca93401825a3f682d5c6eef799e7512c3"
+  },
+  "none_min_hits": 1,
+  "changes_v2_0": [
+    {
+      "action": "drop",
+      "frame": "innovation_opportunity",
+      "term": "potential",
+      "detail": "removed from ambiguous list",
+      "reason": "Mostly an adjective in front of a risk (potential harm, potential misuse), not the opportunity sense; causes dev error 1084 and removing it breaks nothing",
+      "source": "dev:1084;kwic"
+    },
+    {
+      "action": "drop",
+      "frame": "economy_labour",
+      "term": "industry",
+      "detail": "removed from ambiguous list",
+      "reason": "Names the AI sector or its actors (industry leaders, telco industry) rather than jobs or the economy; causes dev error 1051 and removing it breaks nothing",
+      "source": "dev:1051;kwic"
+    },
+    {
+      "action": "add",
+      "frame": "regulation_governance",
+      "term": "legal",
+      "detail": "",
+      "reason": "Missing governance word (legal frameworks, legal duty); fixes dev error 1051 and breaks nothing; not one of the on-topic filter words",
+      "source": "dev:1051"
+    },
+    {
+      "action": "keep",
+      "frame": "risk_safety",
+      "term": "safety",
+      "detail": "",
+      "reason": "Core word of the frame; its one dev error (1136) is a mixed text, not a wrong sense",
+      "source": "dev:1136"
+    },
+    {
+      "action": "keep",
+      "frame": "regulation_governance",
+      "term": "standard",
+      "detail": "",
+      "reason": "Most contexts are rules or technical standards (governance sense); removing it fixes 1003 but breaks 1095",
+      "source": "dev:1003;kwic"
+    },
+    {
+      "action": "keep",
+      "frame": "economy_labour",
+      "term": "cost",
+      "detail": "",
+      "reason": "Contexts are economic (compliance costs, lower costs for consumers); removing it fixes 1051 but breaks 1085",
+      "source": "dev:1051;kwic"
+    },
+    {
+      "action": "keep",
+      "frame": "regulation_governance",
+      "term": "governance",
+      "detail": "",
+      "reason": "Governance sense in the KWIC contexts; removing it breaks 3 dev labels",
+      "source": "kwic"
+    },
+    {
+      "action": "keep",
+      "frame": "regulation_governance",
+      "term": "framework",
+      "detail": "",
+      "reason": "Mostly regulatory or legal frameworks; removing it breaks 1139",
+      "source": "kwic"
+    },
+    {
+      "action": "keep",
+      "frame": "regulation_governance",
+      "term": "oversight",
+      "detail": "",
+      "reason": "Governance sense in all KWIC contexts checked; no dev error",
+      "source": "kwic"
+    },
+    {
+      "action": "keep",
+      "frame": "regulation_governance",
+      "term": "regulatory",
+      "detail": "",
+      "reason": "Governance sense; removing it breaks 1095",
+      "source": "kwic"
+    },
+    {
+      "action": "keep",
+      "frame": "economy_labour",
+      "term": "market",
+      "detail": "",
+      "reason": "Economic sense (AI market, market conditions); no dev error",
+      "source": "kwic"
+    },
+    {
+      "action": "keep",
+      "frame": "risk_safety",
+      "term": "security",
+      "detail": "",
+      "reason": "Mostly national or cyber security; no dev error; left for the BERT check",
+      "source": "kwic"
+    },
+    {
+      "action": "none_rule",
+      "frame": "",
+      "term": "",
+      "detail": "none if fewer than 1 hit(s)",
+      "reason": "Keep the CA1 rule: k = 2 changes nothing on dev and k = 3 only fixes 1084, which dropping potential already fixes",
+      "source": ""
+    }
+  ],
+  "version_note": "v2.0 = v1.2 + dataset/final/v2_0_decisions.csv, built by final_12_build_v2_0.py. Frozen when signed off and tagged lexicon-v2.0."
+}
