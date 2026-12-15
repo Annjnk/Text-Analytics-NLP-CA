@@ -133,3 +133,9 @@ A word with fewer than 10 contexts in this table is kept unchanged unless the de
 2. Before that discussion, C had given a set of labels for all 22 disagreements. A and B did not see them before or during their discussion. That earlier set was not used as the final labels and is kept outside the repository as a record.
 3. The counts by resolved_by (agreement, discussion, C) and by whether the final label equals A's, B's or neither are reported in the paper.
 4. Amendment 5 is unchanged for the test set.
+
+## Added after the hard words were chosen, before any BERT line is labelled
+
+**Amendment 7.**
+
+The cross-validation groups of the BERT check (`cv` in `dataset/final/bert_setup.json`) were `doc_id`. Chatbot answers to the same prompt share wording, so the groups are now `question_id` for chatbot lines and `doc_id` for news lines. The reason is that otherwise the cross-validation score would be inflated for words with mostly chatbot lines, such as mandate.

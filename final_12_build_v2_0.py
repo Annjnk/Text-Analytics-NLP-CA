@@ -44,6 +44,7 @@ CA1_KEY = Path("data/validation_sheet_key.csv")
 CLUSTERS = Path("dataset/analysis/near_duplicate_clusters.csv")
 PAIRS = Path("dataset/analysis/near_duplicates_remaining.csv")
 TAG = "lexicon-v2.0"
+FROZEN_SHA256 = "743620401150d805f925755ac209d9a3ef9b26464e62ac25987203459665e093"  # v2.0 under the tag, LF line endings
 ACTIONS = ["keep", "drop", "phrase", "move", "add", "none_rule"]
 
 # ---- Command-line options ----
@@ -59,8 +60,15 @@ if args.out_dir:
 
 
 def file_hash(path):
-    # SHA-256 of a file
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    # SHA-256 of a file, with CRLF read as LF, so a Windows and a Mac or Linux copy give the same value
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+# ==== Check: a signed-off v2.0 must be the frozen file (LF hash, see the note in v2_0_freeze.md) ====
+if not args.out_dir and V20_FILE.exists() and json.load(open(V20_FILE))["signed_off"]:
+    if file_hash(V20_FILE) != FROZEN_SHA256:
+        sys.exit(f"Stopped: {V20_FILE} has SHA-256 {file_hash(V20_FILE)}, not the frozen {FROZEN_SHA256} (tag {TAG}).")
+    print(f"check: {V20_FILE} has the frozen SHA-256 {FROZEN_SHA256} (tag {TAG})")
 
 
 # ==== Freeze: record the hash of the signed-off v2.0, then stop ====

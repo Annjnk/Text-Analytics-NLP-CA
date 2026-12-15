@@ -1,6 +1,12 @@
 {
   "_note": "Fixed before the test set is unlocked (pre-registration item 8 in dataset/analysis/DECISIONS.md). Read by final_13_bert_contexts.py, final_14_bert_v2_1.py and v21.py. Do not edit after the test set is unlocked.",
-  "hard_words": [],
+  "hard_words": [
+    "framework",
+    "standard",
+    "mandate",
+    "safe",
+    "security"
+  ],
   "hard_words_rule": "Terms of the frozen v2.0 lexicon that are unchanged from v1.2 (same frame, not dropped, phrased, moved or added) and on the v2.0 ambiguous list, ranked by wrong_labels_pushed in dataset/final/dev_error_words.csv, then hits_for_wrong_frame, then alphabetically; the first 5 that have at least lines_per_word usable contexts. final_13_bert_contexts.py applies the rule once and writes the result into hard_words; after that the list is only read.",
   "model": {
     "name": "google-bert/bert-base-uncased",
@@ -14,7 +20,7 @@
     "C": 1.0,
     "class_weight": "balanced",
     "max_iter": 2000,
-    "cv": "StratifiedGroupKFold, 5 folds, groups = doc_id, shuffle, seed 42",
+    "cv": "StratifiedGroupKFold, 5 folds, groups = question_id for chatbot lines and doc_id for news lines (amendment 7), shuffle, seed 42",
     "threshold": 0.5
   },
   "lines": {

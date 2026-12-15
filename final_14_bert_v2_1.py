@@ -6,8 +6,9 @@ Run from the repository root, after both BERT sheets are labelled:
 What it does:
 1. Reads C's labelled sheet (all lines) and B's sheet (20%), and reports C vs B agreement and kappa.
 2. Turns every line into a BERT vector (settings in dataset/final/bert_setup.json).
-3. Per hard word: cross-validated logistic regression, folds grouped by document so one document is never in
-   both training and testing. Compared with "keep every hit" (what v2.0 does) and with the majority class.
+3. Per hard word: cross-validated logistic regression, folds grouped by question for chatbot lines and by document for
+   news lines (amendment 7), so answers to one question, or one news document, are never in both training and testing.
+   Compared with "keep every hit" (what v2.0 does) and with the majority class.
 4. Trains the final classifier per word on all lines and saves it for v21.py.
 5. Compares v2.0 and v2.1 on the 50 dev excerpts (dev only; the test set is scored later, by the test script).
 
@@ -40,9 +41,10 @@ DEV_SHEET = Path("data/final_sheet_dev_blank.csv")
 DEV_LABELS = Path("data/dev_final_labels.csv")
 MODELS_OUT = v21.MODELS_FILE
 RESULTS_MD = Path("dataset/final/bert_v2_1_results.md")
+ANSWERS = Path(json.load(open("config.json"))["answers_jsonl"])  # gives the question_id of each chatbot document
 
 # stop if a file is missing
-for p in (SETUP, SHEET_C, SHEET_B, LINES_MANIFEST, v21.V20_FILE, DEV_SHEET, DEV_LABELS):
+for p in (SETUP, SHEET_C, SHEET_B, LINES_MANIFEST, v21.V20_FILE, DEV_SHEET, DEV_LABELS, ANSWERS):
     if not p.exists():
         sys.exit(f"Stopped: {p} not found. Nothing written.")
 
@@ -91,7 +93,13 @@ for text in lines["context"]:
 print(f"embedding {len(plain)} lines with {setup['model']['name']} ...")
 X = v21.embed(plain, spans, setup)
 y = lines["frame_sense"].astype(int).to_numpy()
-groups = lines["doc_id"].to_numpy()
+
+# cross-validation groups (amendment 7): chatbot lines by question_id, news lines by doc_id
+ans = pd.read_json(ANSWERS, lines=True)
+question_of = dict(zip(ans["prompt_id"] + "|r" + ans["replicate"].astype(str) + "|" + ans["chatbot"], ans["question_id"]))
+is_chat = (lines["source"] == "chatbot").to_numpy()
+assert lines.loc[is_chat, "doc_id"].isin(question_of).all(), "a chatbot line's document is not in the answers file"
+groups = np.where(is_chat, lines["doc_id"].map(question_of), lines["doc_id"]).astype(str)
 
 
 def new_classifier():
@@ -112,7 +120,7 @@ for term in HARD:
     if n_folds >= 2:
         pred = np.zeros_like(yw)
         folds = StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=SEED)
-        for train, test in folds.split(Xw, yw, gw):  # a document is never in both train and test
+        for train, test in folds.split(Xw, yw, gw):  # a question (chatbot) or a document (news) is never in both
             model = new_classifier().fit(Xw[train], yw[train])
             pred[test] = (model.predict_proba(Xw[test])[:, 1] >= CLF["threshold"]).astype(int)
         acc, f1 = accuracy_score(yw, pred), f1_score(yw, pred, average="macro")
@@ -153,7 +161,7 @@ md = [
     f"Model: `{setup['model']['name']}` at revision `{setup['model']['revision'][:12]}`; settings in `bert_setup.json`.", "",
     "## C vs B on the shared lines", "",
     "| word | lines | same label | kappa |", "|---|---|---|---|", *(agree_rows or ["| (B has not labelled yet) | 0 | | |"]), "",
-    "## Cross-validation per word (folds grouped by document)", "",
+    "## Cross-validation per word (folds grouped by question for chatbot lines, by document for news lines)", "",
     "*keep all* = v2.0, which counts every use. *majority* = always the more common answer.", "",
     "| word | lines | frame sense | keep all | majority | BERT + LR accuracy | macro F1 | note |",
     "|---|---|---|---|---|---|---|---|", *cv_rows, "",
