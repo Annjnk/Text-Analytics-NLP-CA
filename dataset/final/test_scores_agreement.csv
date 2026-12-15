@@ -1,0 +1,33 @@
+version,scope,n,same_label,agreement,kappa
+v1.2,all,100,38,0.38,0.225
+v1.2,human chose a frame,98,38,0.3878,0.2304
+v1.2,chatbot,50,20,0.4,0.2183
+v1.2,news,50,18,0.36,0.2172
+v1.2+legal,all,100,37,0.37,0.2031
+v1.2+legal,human chose a frame,98,37,0.3776,0.2078
+v1.2+legal,chatbot,50,21,0.42,0.2384
+v1.2+legal,news,50,16,0.32,0.1642
+v1.2-potential-industry,all,100,38,0.38,0.2186
+v1.2-potential-industry,human chose a frame,98,38,0.3878,0.2237
+v1.2-potential-industry,chatbot,50,19,0.38,0.1738
+v1.2-potential-industry,news,50,19,0.38,0.2432
+v2.0,all,100,37,0.37,0.1964
+v2.0,human chose a frame,98,37,0.3776,0.2008
+v2.0,chatbot,50,20,0.4,0.194
+v2.0,news,50,17,0.34,0.1904
+v2.1,all,100,39,0.39,0.2203
+v2.1,human chose a frame,98,39,0.398,0.2253
+v2.1,chatbot,50,22,0.44,0.24
+v2.1,news,50,17,0.34,0.19
+v2.0+potential,all,100,36,0.36,0.1864
+v2.0+potential,human chose a frame,98,36,0.3673,0.1905
+v2.0+potential,chatbot,50,20,0.4,0.2055
+v2.0+potential,news,50,16,0.32,0.1626
+v2.0+industry,all,100,38,0.38,0.2132
+v2.0+industry,human chose a frame,98,38,0.3878,0.2181
+v2.0+industry,chatbot,50,21,0.42,0.2275
+v2.0+industry,news,50,17,0.34,0.192
+v2.0-legal,all,100,38,0.38,0.2186
+v2.0-legal,human chose a frame,98,38,0.3878,0.2237
+v2.0-legal,chatbot,50,19,0.38,0.1738
+v2.0-legal,news,50,19,0.38,0.2432

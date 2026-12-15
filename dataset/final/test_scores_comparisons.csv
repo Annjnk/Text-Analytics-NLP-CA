@@ -1,0 +1,3 @@
+comparison,n,labels_changed,became_right,became_wrong,wrong_both_times,mcnemar_exact_p,agreement_old,agreement_new,agreement_diff,agreement_diff_lo,agreement_diff_hi,kappa_old,kappa_new,kappa_diff,kappa_diff_lo,kappa_diff_hi,draws,seed,kappa_draws_skipped
+v2.0 vs v1.2,100,10,2,3,5,1,0.38,0.37,-0.01,-0.05,0.03,0.225,0.196429,-0.0285714,-0.0896556,0.0279785,5000,42,0
+v2.1 vs v2.0,100,5,3,1,1,0.625,0.37,0.39,0.02,-0.02,0.06,0.196429,0.220348,0.0239191,-0.0260199,0.0749459,5000,42,0
