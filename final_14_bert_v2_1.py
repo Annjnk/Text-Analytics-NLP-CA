@@ -1,20 +1,5 @@
-"""Train the BERT check for the 5 hard words (v2.1) and report how well it works, before the test set is unlocked.
-
-Run from the repository root, after both BERT sheets are labelled:
-    python final_14_bert_v2_1.py
-
-What it does:
-1. Reads C's labelled sheet (all lines) and B's sheet (20%), and reports C vs B agreement and kappa.
-2. Turns every line into a BERT vector (settings in dataset/final/bert_setup.json).
-3. Per hard word: cross-validated logistic regression, folds grouped by question for chatbot lines and by document for
-   news lines (amendment 7), so answers to one question, or one news document, are never in both training and testing.
-   Compared with "keep every hit" (what v2.0 does) and with the majority class.
-4. Trains the final classifier per word on all lines and saves it for v21.py.
-5. Compares v2.0 and v2.1 on the 50 dev excerpts (dev only; the test set is scored later, by the test script).
-
-Writes:
-    dataset/final/bert_v2_1_models.joblib   one classifier per hard word (numbers only, no text)   committed
-    dataset/final/bert_v2_1_results.md      agreement, cross-validation and dev results           committed
+"""train the BERT check on the hard words (v2.1) and try it on dev
+run after both sheets are labelled: python final_14_bert_v2_1.py
 """
 import json
 import re
@@ -32,7 +17,7 @@ import v21
 from agreement import agreement_report, cohen_kappa
 from framescore import Lexicon, count_vector, find_hits, top_frame
 
-# ---- File paths ----
+# file paths
 SETUP = Path("dataset/final/bert_setup.json")
 SHEET_C = Path("data/bert_lines_C.csv")
 SHEET_B = Path("data/bert_lines_B.csv")
@@ -41,7 +26,7 @@ DEV_SHEET = Path("data/final_sheet_dev_blank.csv")
 DEV_LABELS = Path("data/dev_final_labels.csv")
 MODELS_OUT = v21.MODELS_FILE
 RESULTS_MD = Path("dataset/final/bert_v2_1_results.md")
-ANSWERS = Path(json.load(open("config.json"))["answers_jsonl"])  # gives the question_id of each chatbot document
+ANSWERS = Path(json.load(open("config.json"))["answers_jsonl"])  # for question ids
 
 # stop if a file is missing
 for p in (SETUP, SHEET_C, SHEET_B, LINES_MANIFEST, v21.V20_FILE, DEV_SHEET, DEV_LABELS, ANSWERS):
@@ -57,7 +42,7 @@ if len(HARD) != 5:
 
 
 def read_sheet(path):
-    # read a labelled sheet and turn frame_sense into 0/1 (empty stays missing)
+    # read a sheet, labels as 0/1
     s = pd.read_csv(path, keep_default_na=False, dtype=str, encoding="utf-8-sig")
     s["line_id"] = s["line_id"].astype(int)
     s["frame_sense"] = s["frame_sense"].str.strip()
@@ -68,15 +53,15 @@ def read_sheet(path):
     return s
 
 
-# ==== 1. Labels and C vs B agreement ====
+# 1. labels and C vs B agreement
 c = read_sheet(SHEET_C)
 b = read_sheet(SHEET_B)
 if c["frame_sense"].isna().any():
     sys.exit(f"Stopped: {int(c['frame_sense'].isna().sum())} lines in {SHEET_C} have no label yet.")
-lines = c.merge(pd.read_csv(LINES_MANIFEST)[["line_id", "doc_id", "source"]], on="line_id")  # add the documents
+lines = c.merge(pd.read_csv(LINES_MANIFEST)[["line_id", "doc_id", "source"]], on="line_id")  # add docs
 
 both = c[["line_id", "term", "frame_sense"]].merge(b[["line_id", "frame_sense"]], on="line_id", suffixes=("_C", "_B"))
-both = both.dropna()  # lines B has labelled
+both = both.dropna()  # lines B labelled
 agree_rows = []
 for term, part in [("all", both)] + list(both.groupby("term")):
     if len(part):
@@ -84,17 +69,17 @@ for term, part in [("all", both)] + list(both.groupby("term")):
         kappa = cohen_kappa(part["frame_sense_C"], part["frame_sense_B"], [0.0, 1.0])
         agree_rows.append(f"| {term} | {len(part)} | {same:.1%} | {kappa:.3f} |")
 
-# ==== 2. BERT vectors ====
+# 2. BERT vectors
 plain, spans = [], []
 for text in lines["context"]:
-    m = re.search(r"\[\[(.+?)\]\]", text, flags=re.S)  # the marked word
+    m = re.search(r"\[\[(.+?)\]\]", text, flags=re.S)  # marked word
     plain.append(text[:m.start()] + m.group(1) + text[m.end():])
     spans.append((m.start(), m.start() + len(m.group(1))))
 print(f"embedding {len(plain)} lines with {setup['model']['name']} ...")
 X = v21.embed(plain, spans, setup)
 y = lines["frame_sense"].astype(int).to_numpy()
 
-# cross-validation groups (amendment 7): chatbot lines by question_id, news lines by doc_id
+# group by question for chatbot, by doc for news
 ans = pd.read_json(ANSWERS, lines=True)
 question_of = dict(zip(ans["prompt_id"] + "|r" + ans["replicate"].astype(str) + "|" + ans["chatbot"], ans["question_id"]))
 is_chat = (lines["source"] == "chatbot").to_numpy()
@@ -103,24 +88,24 @@ groups = np.where(is_chat, lines["doc_id"].map(question_of), lines["doc_id"]).as
 
 
 def new_classifier():
-    # the classifier fixed in bert_setup.json
+    # settings from bert_setup.json
     return LogisticRegression(C=CLF["C"], class_weight=CLF["class_weight"], max_iter=CLF["max_iter"])
 
 
-# ==== 3. Cross-validation per word ====
+# 3. cross-validation per word
 cv_rows = []
 models = {}
 for term in HARD:
     rows = (lines["term"] == term).to_numpy()
     Xw, yw, gw = X[rows], y[rows], groups[rows]
-    share = yw.mean()                                 # share of uses that are the frame sense
-    keep_all = share                                  # v2.0 keeps every hit: right exactly on frame-sense uses
-    majority = max(share, 1 - share)                  # always guess the more common answer
+    share = yw.mean()  # frame sense share
+    keep_all = share  # v2.0 keeps every hit
+    majority = max(share, 1 - share)  # majority class
     n_folds = min(5, int(min(yw.sum(), len(yw) - yw.sum())))  # each fold needs both classes
     if n_folds >= 2:
         pred = np.zeros_like(yw)
         folds = StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=SEED)
-        for train, test in folds.split(Xw, yw, gw):  # a question (chatbot) or a document (news) is never in both
+        for train, test in folds.split(Xw, yw, gw):  # groups never split
             model = new_classifier().fit(Xw[train], yw[train])
             pred[test] = (model.predict_proba(Xw[test])[:, 1] >= CLF["threshold"]).astype(int)
         acc, f1 = accuracy_score(yw, pred), f1_score(yw, pred, average="macro")
@@ -128,13 +113,13 @@ for term in HARD:
     else:
         acc = f1 = float("nan")
         cv_note = "one class only: no cross-validation"
-    # final classifier on all lines (a single-class word keeps that answer for every use)
+    # final model on all lines
     models[term] = new_classifier().fit(Xw, yw) if len(set(yw)) == 2 else float(yw[0])
     cv_rows.append(f"| {term} | {len(yw)} | {share:.1%} | {keep_all:.1%} | {majority:.1%} | {acc:.1%} | {f1:.3f} | {cv_note} |")
 
 joblib.dump(models, MODELS_OUT)
 
-# ==== 4. Dev check: v2.0 vs v2.1 on the 50 dev excerpts ====
+# 4. dev check
 dev = pd.read_csv(DEV_SHEET, keep_default_na=False, encoding="utf-8-sig")
 dev = dev[dev["label_id"] != 0][["label_id", "text"]]
 labels = pd.read_csv(DEV_LABELS, keep_default_na=False, dtype=str, encoding="utf-8-sig")
@@ -154,7 +139,7 @@ for name in ("v2.0", "v2.1"):
     dev_rows.append(f"| {name} | {int((dev['final_label'] == dev[name]).sum())} | {r['accuracy']:.1%} | {r['kappa']:.3f} |")
 changed = dev[dev["v2.0"] != dev["v2.1"]]
 
-# ==== 5. Write the results ====
+# 5. write results
 md = [
     "# BERT check on the hard words (v2.1)", "",
     f"Produced by `final_14_bert_v2_1.py`. Hard words: {', '.join(HARD)}. "
@@ -172,6 +157,6 @@ md = [
 ]
 RESULTS_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
 
-# ---- Print a short summary ----
+# summary
 print("\n".join(agree_rows + cv_rows + dev_rows))
 print("written:", MODELS_OUT, RESULTS_MD)

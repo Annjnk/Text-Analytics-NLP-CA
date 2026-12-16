@@ -41,7 +41,7 @@ def _build(section):
     return matcher, owner
 
 
-build_matcher = _build       # public name: build a matcher for {frame: [terms]} (used to test candidate terms without touching the lexicon)
+build_matcher = _build  # for testing new terms
 
 
 class Lexicon:
@@ -52,7 +52,7 @@ class Lexicon:
         self.matcher, self.owner = _build(self.raw["frames"])
         self.ambiguous = {lem(t) for t in self.raw["ambiguous_terms"]}
         self.jur_matcher, self.jur_owner = _build({"jurisdiction": self.raw["jurisdiction_terms"]["terms"]})
-        self.none_min_hits = int(self.raw.get("none_min_hits", 1))   # v1.2 has no such key: none only when there is no hit
+        self.none_min_hits = int(self.raw.get("none_min_hits", 1))  # v1.2 has no k, so none only with 0 hits
         dup = [t for t, c in Counter(lem(t) for ts in self.raw["frames"].values() for t in set(ts)).items() if c > 1]
         assert not dup, f"terms in more than one frame: {dup}"
 
@@ -104,8 +104,7 @@ def count_vector(hit_list, frames, drop=frozenset()):
 
 
 def top_frame(counts, frames, none_min_hits=1):
-    """The dictionary's label for one text: "none" if it has fewer than `none_min_hits` hits, else the frame with most hits.
-    Ties go to the first frame in lexicon order (np.argmax), as in CA1 notebook 08. none_min_hits = 1 is the CA1 rule."""
+    """none if too few hits, else the frame with most hits (ties go to the first)"""
     return "none" if sum(counts) < max(1, none_min_hits) else frames[int(np.argmax(counts))]
 
 

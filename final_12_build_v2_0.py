@@ -1,21 +1,5 @@
-"""Build lexicon v2.0 from the word decisions, write the changelog, and compare v1.2 and v2.0 on dev.
-
-Run from the repository root:
-    python final_12_build_v2_0.py                   build v2.0 and check it on dev
-    python final_12_build_v2_0.py --sign-off NAME   the same, and mark v2.0 as signed off
-    python final_12_build_v2_0.py --freeze          print the hash of the signed-off v2.0 and write the freeze record
-
-Input: dataset/final/v2_0_decisions.csv, one row per word, with these columns:
-    term, frame, action, phrases, new_frame, k, reason, source
-    action is one of:
-        keep       word checked and left as it is
-        drop       remove the word (fix type a)
-        phrase     keep the word only inside the phrases in `phrases`, separated by ";" (fix type b)
-        move       move the word to `new_frame`
-        add        add a new word to `frame` (fix type d)
-        none_rule  label "none" when an excerpt has fewer than k hits, k = 1, 2 or 3 (fix type c)
-    source is where the evidence comes from: dev:<label_id>, ca1:<label_id>, doc:<doc_id> or kwic (several joined by ";").
-The test excerpts are never read here (pre-registration item 1, amendment 3).
+"""build lexicon v2.0 from the word decisions and check it against v1.2 on dev
+run: python final_12_build_v2_0.py [--sign-off NAME] [--freeze]
 """
 import argparse
 import datetime
@@ -29,10 +13,10 @@ import pandas as pd
 from agreement import agreement_report
 from framescore import Lexicon, count_vector, find_hits, lem, top_frame
 
-# ---- File paths ----
+# file paths
 CFG = json.load(open("config.json"))
-V12_FILE = Path(CFG["lexicon_json"])                        # lexicon v1.2, never changed
-V20_FILE = Path("dataset/frames/frame_keywords_v2_0.json")  # lexicon v2.0, written here
+V12_FILE = Path(CFG["lexicon_json"])  # v1.2
+V20_FILE = Path("dataset/frames/frame_keywords_v2_0.json")  # v2.0
 DECISIONS = Path("dataset/final/v2_0_decisions.csv")        # B's word decisions
 CHANGELOG = Path("dataset/final/CHANGELOG_v2_0.md")
 DEV_MD = Path("dataset/final/dev_v2_0_agreement.md")
@@ -44,15 +28,15 @@ CA1_KEY = Path("data/validation_sheet_key.csv")
 CLUSTERS = Path("dataset/analysis/near_duplicate_clusters.csv")
 PAIRS = Path("dataset/analysis/near_duplicates_remaining.csv")
 TAG = "lexicon-v2.0"
-FROZEN_SHA256 = "743620401150d805f925755ac209d9a3ef9b26464e62ac25987203459665e093"  # v2.0 under the tag, LF line endings
+FROZEN_SHA256 = "743620401150d805f925755ac209d9a3ef9b26464e62ac25987203459665e093"  # hash of the tagged v2.0
 ACTIONS = ["keep", "drop", "phrase", "move", "add", "none_rule"]
 
-# ---- Command-line options ----
+# options
 parser = argparse.ArgumentParser()
-parser.add_argument("--decisions", type=Path, default=DECISIONS)  # another decisions file (for testing)
+parser.add_argument("--decisions", type=Path, default=DECISIONS)  # for testing
 parser.add_argument("--sign-off", metavar="NAME")                 # who signs v2.0 off
-parser.add_argument("--freeze", action="store_true")              # hash and record the signed-off v2.0
-parser.add_argument("--out-dir", type=Path)                       # write outputs somewhere else (for testing)
+parser.add_argument("--freeze", action="store_true")  # save the hash
+parser.add_argument("--out-dir", type=Path)  # for testing
 args = parser.parse_args()
 if args.out_dir:
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -60,18 +44,18 @@ if args.out_dir:
 
 
 def file_hash(path):
-    # SHA-256 of a file, with CRLF read as LF, so a Windows and a Mac or Linux copy give the same value
+    # hash the file, same on Windows and Mac
     return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-# ==== Check: a signed-off v2.0 must be the frozen file (LF hash, see the note in v2_0_freeze.md) ====
+# signed off v2.0 must match the frozen hash
 if not args.out_dir and V20_FILE.exists() and json.load(open(V20_FILE))["signed_off"]:
     if file_hash(V20_FILE) != FROZEN_SHA256:
         sys.exit(f"Stopped: {V20_FILE} has SHA-256 {file_hash(V20_FILE)}, not the frozen {FROZEN_SHA256} (tag {TAG}).")
     print(f"check: {V20_FILE} has the frozen SHA-256 {FROZEN_SHA256} (tag {TAG})")
 
 
-# ==== Freeze: record the hash of the signed-off v2.0, then stop ====
+# freeze mode
 if args.freeze:
     if not V20_FILE.exists():
         sys.exit(f"Stopped: {V20_FILE} not found. Build v2.0 first.")
@@ -100,7 +84,7 @@ if args.freeze:
     print("written:", FREEZE_MD, "- now commit and tag (the commands are in that file)")
     sys.exit(0)
 
-# ==== Build ====
+# build
 # stop if a file is missing
 for p in (args.decisions, MANIFEST, DEV_SHEET, DEV_LABELS, CA1_KEY):
     if not p.exists():
@@ -114,28 +98,28 @@ v12 = Lexicon(V12_FILE)
 assert v12.version == "1.2"
 FRAMES = v12.frames
 
-# ---- Documents that may not be used as evidence (amendment 3) ----
+# test docs and near copies can't be used
 manifest = pd.read_csv(MANIFEST)
-test_docs = set(manifest.loc[manifest["split"] == "test", "source_doc_id"])  # the 100 test documents
-dev_ids = set(manifest.loc[manifest["split"] == "dev", "label_id"])          # the 50 dev label ids
+test_docs = set(manifest.loc[manifest["split"] == "test", "source_doc_id"])  # test docs
+dev_ids = set(manifest.loc[manifest["split"] == "dev", "label_id"])  # dev ids
 
 clusters = pd.read_csv(CLUSTERS)
 forbidden = set(test_docs)
 for docs in clusters["docs"]:
     members = [d.strip() for d in docs.split(",")]
-    if any(d in test_docs for d in members):  # a cluster with a test document
-        forbidden.update(members)             # all its documents are off limits
+    if any(d in test_docs for d in members):  # cluster has a test doc
+        forbidden.update(members)  # so block the whole cluster
 pairs = pd.read_csv(PAIRS)
 for a, b in zip(pairs["doc_a"], pairs["doc_b"]):
-    if a in test_docs or b in test_docs:      # a near-copy pair with a test document
+    if a in test_docs or b in test_docs:  # pair has a test doc
         forbidden.update([a, b])
 
 ca1_key = pd.read_csv(CA1_KEY)
-ca1_doc = dict(zip(ca1_key["label_id"], ca1_key["ref"]))  # CA1 label id -> document
+ca1_doc = dict(zip(ca1_key["label_id"], ca1_key["ref"]))  # CA1 id -> doc
 
 
 def source_problems(source, required):
-    # list what is wrong with one row's source field
+    # check one row's source
     parts = [s.strip() for s in source.split(";") if s.strip()]
     if required and not parts:
         return ["source is required for add and move"]
@@ -143,7 +127,7 @@ def source_problems(source, required):
     for s in parts:
         kind, _, value = s.partition(":")
         if kind == "kwic" and value == "":
-            continue                                                     # the KWIC table in general
+            continue  # kwic table
         elif kind == "dev" and value.isdigit() and int(value) in dev_ids:
             continue                                                     # a dev excerpt
         elif kind == "ca1" and value.isdigit() and int(value) in ca1_doc:
@@ -157,23 +141,23 @@ def source_problems(source, required):
     return problems
 
 
-# ---- Read the decisions ----
+# read the decisions
 dec = pd.read_csv(args.decisions, keep_default_na=False, dtype=str, encoding="utf-8-sig")
 columns = ["term", "frame", "action", "phrases", "new_frame", "k", "reason", "source"]
 missing_cols = [c for c in columns if c not in dec.columns]
 if missing_cols:
     sys.exit(f"Stopped: the decisions file has no column(s) {missing_cols}.")
-dec = dec[columns].apply(lambda col: col.str.strip())  # remove stray spaces
+dec = dec[columns].apply(lambda col: col.str.strip())  # strip spaces
 dec["action"] = dec["action"].str.lower()
 
-# every v1.2 term in lemma form -> its frame
+# v1.2 term -> frame
 v12_frame_of = {lem(t): f for f, terms in v12.raw["frames"].items() for t in terms}
 
-# ---- Check every row before changing anything ----
+# check every row first
 problems = []
 seen = set()
 for i, r in dec.iterrows():
-    where = f"row {i + 2} ({r['term'] or r['action']})"   # row number as in a spreadsheet
+    where = f"row {i + 2} ({r['term'] or r['action']})"  # spreadsheet row
     word = lem(r["term"])
 
     if r["action"] not in ACTIONS:
@@ -215,20 +199,20 @@ for i, r in dec.iterrows():
 if problems:
     sys.exit("Stopped, nothing written. Fix these in the decisions file:\n  " + "\n  ".join(problems))
 
-# ---- Apply the decisions to a copy of v1.2 ----
-frames = {f: list(terms) for f, terms in v12.raw["frames"].items()}  # frame -> list of terms
+# apply the decisions
+frames = {f: list(terms) for f, terms in v12.raw["frames"].items()}  # frame -> terms
 ambiguous = list(v12.raw["ambiguous_terms"])
-none_k = 1                                                            # CA1 rule unless the decisions change it
+none_k = 1  # default
 changes = []
 
 
 def remove_term(frame, term):
-    # take a term out of a frame
+    # remove a term
     frames[frame] = [t for t in frames[frame] if lem(t) != lem(term)]
 
 
 def add_term(frame, term):
-    # put a term into a frame, unless another frame already has it
+    # add a term if no other frame has it
     for f, terms in frames.items():
         if lem(term) in [lem(t) for t in terms]:
             sys.exit(f"Stopped, nothing written: '{term}' is already in {f}.")
@@ -255,7 +239,7 @@ for _, r in dec.iterrows():
         none_k = int(r["k"])
         detail = f"none if fewer than {none_k} hit(s)"
 
-    # a dropped or phrased word also leaves the ambiguous list
+    # dropped words leave the ambiguous list too
     if r["action"] in ("drop", "phrase") and lem(r["term"]) in [lem(t) for t in ambiguous]:
         ambiguous = [t for t in ambiguous if lem(t) != lem(r["term"])]
         detail = (detail + "; " if detail else "") + "removed from ambiguous list"
@@ -263,11 +247,11 @@ for _, r in dec.iterrows():
     changes.append({"action": r["action"], "frame": r["frame"], "term": r["term"], "detail": detail,
                     "reason": r["reason"], "source": r["source"]})
 
-# ---- Write v2.0 ----
+# write v2.0
 today = datetime.date.today().isoformat()
-v20 = dict(v12.raw)  # start from v1.2's fields
+v20 = dict(v12.raw)  # copy v1.2
 for old_key in ("changes_v1_1", "changes_v1_2", "v1_2_note", "version_note"):
-    v20.pop(old_key, None)  # v1.2 notes stay in the v1.2 file
+    v20.pop(old_key, None)  # drop old notes
 v20["version"] = "2.0"
 v20["based_on"] = {"version": "1.2", "file": V12_FILE.as_posix(), "sha256": file_hash(V12_FILE)}
 v20["frames"] = frames
@@ -280,10 +264,10 @@ v20["changes_v2_0"] = changes
 v20["version_note"] = f"v2.0 = v1.2 + {DECISIONS.as_posix()}, built by final_12_build_v2_0.py. Frozen when signed off and tagged {TAG}."
 V20_FILE.write_text(json.dumps(v20, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-v2 = Lexicon(V20_FILE)  # loading it again also checks that no term is in two frames
+v2 = Lexicon(V20_FILE)  # reload to check for duplicates
 assert v2.frames == FRAMES
 
-# ---- Write the changelog ----
+# changelog
 n12 = sum(len(t) for t in v12.raw["frames"].values())
 n20 = sum(len(t) for t in frames.values())
 md = [
@@ -299,16 +283,16 @@ for n, c in enumerate(changes, 1):
     md.append(f"| {n} | {c['action']} | {c['frame']} | {c['term']} | {c['detail']} | {c['reason']} | {c['source']} |")
 CHANGELOG.write_text("\n".join(md) + "\n", encoding="utf-8")
 
-# ==== Dev check: v1.2 vs v2.0 on the 50 dev excerpts ====
+# dev check
 dev = pd.read_csv(DEV_SHEET, keep_default_na=False, encoding="utf-8-sig")
-dev = dev[dev["label_id"] != 0][["label_id", "text"]]  # row 0 is the instructions row
+dev = dev[dev["label_id"] != 0][["label_id", "text"]]  # skip instructions row
 labels = pd.read_csv(DEV_LABELS, keep_default_na=False, dtype=str, encoding="utf-8-sig")
 labels["label_id"] = labels["label_id"].astype(int)
 dev = dev.merge(labels[["label_id", "final_label"]], on="label_id")
 LABELS = FRAMES + ["none"]
 assert len(dev) == 50 and dev["final_label"].isin(LABELS).all()
 
-# the dictionary's label for every dev excerpt, with each lexicon
+# label dev with both lexicons
 dev["v1.2"] = [top_frame(count_vector(h, FRAMES), FRAMES, 1) for h in find_hits(dev["text"], v12.matcher, v12.owner)]
 dev["v2.0"] = [top_frame(count_vector(h, FRAMES), FRAMES, none_k) for h in find_hits(dev["text"], v2.matcher, v2.owner)]
 
@@ -319,9 +303,9 @@ for scope, part in (("all dev excerpts", dev), ("final label is a frame", dev[de
         same = int((part["final_label"] == part[name]).sum())
         table.append(f"| {scope} | {name} | {len(part)} | {same} | {r['accuracy']:.1%} | {r['kappa']:.3f} |")
 
-changed = dev[dev["v1.2"] != dev["v2.0"]]                        # excerpts whose label changed
-fixed = int((changed["v2.0"] == changed["final_label"]).sum())   # wrong before, right now
-broken = int((changed["v1.2"] == changed["final_label"]).sum())  # right before, wrong now
+changed = dev[dev["v1.2"] != dev["v2.0"]]  # label changed
+fixed = int((changed["v2.0"] == changed["final_label"]).sum())  # fixed
+broken = int((changed["v1.2"] == changed["final_label"]).sum())  # broken
 
 md = [
     "# Dev set: lexicon v2.0 against v1.2", "",
@@ -335,7 +319,7 @@ for _, r in changed.iterrows():
     md.append(f"| {r['label_id']} | {r['final_label']} | {r['v1.2']} | {r['v2.0']} |")
 DEV_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
 
-# ---- Print a short summary ----
+# summary
 print(f"decisions: {len(dec)} | terms: v1.2 {n12} -> v2.0 {n20} | none rule k = {none_k}")
 print("\n".join(table[2:]))
 print(f"dev labels changed: {len(changed)} (fixed {fixed}, broken {broken})")
