@@ -155,3 +155,16 @@ In the paired bootstrap of item 4, a draw in which the kappa of either version i
 3. The discussion record is `test_disagreements_to_discuss1.xlsx` (shared folder, 14 Dec), with the labellers' comments. It gives a final label for all 67 disagreements: 62 agreed in discussion, 4 decided by C (1010, 1115, 1124, 1144), and 1 with a final label but no entry in the resolved_by column (1147), counted as discussion.
 4. `data/final_sheet_test_uuga.csv`, `data/final_sheet_test_anujin.csv` and `data/test_agreed_labels.csv` were rebuilt from these records, and F17, F18 and F16 were run again in that order. Nothing else changed: the lexicons, classifiers, settings and scripts are the frozen ones.
 5. The first run's scores had been seen before this was found. The error was found by comparing the label files with the discussion record, not from the scores, and the new labels were fixed before the second run. Both runs are kept in the repository and reported. The second run is the result.
+
+## Results freeze
+
+The analysis is complete. The results are these committed files in `dataset/final/`, at commit `22f1ca69bdce9529e750b3c380528b4b3cab20bf`:
+
+- dev: `dev_error_summary.md`, `dev_error_table.csv`, `dev_error_words.csv`, `dev_labeller_agreement.md`, `dev_v1_2_agreement.md`, `dev_v1_2_confusion.csv`, `dev_v1_2_confusion_agreed28.csv`, `dev_v2_0_agreement.md`
+- test scores: `test_scores.md`, `test_scores_agreement.csv`, `test_scores_by_excerpt.csv`, `test_scores_comparisons.csv`, `test_scores_per_label.csv`
+- test error table: `test_error_summary.md`, `test_error_table.csv`
+- H3: `h3_before_after_v1_2.md`, `h3_balance_v1_2.csv`, `h3_composition_v1_2.csv`, `h3_before_after_v2_0.md`, `h3_balance_v2_0.csv`, `h3_composition_v2_0.csv`
+- BERT check: `bert_v2_1_results.md`
+- freeze records: `v2_0_freeze.md`, `v2_1_freeze.md`
+
+The first test run is kept in `dataset/final/test_run1_wrong_labels/`; the second run is the result (amendment 9). The dev human-human figures (28 of 50, kappa 0.475) were checked by C against the dev discussion record. No new analysis is run after this entry, and any change to wording or presentation is not a change to a result. bert_v2_1_vs_labellers.md was added after this entry; it reproduces numbers reported before it, from the same configuration and seed.

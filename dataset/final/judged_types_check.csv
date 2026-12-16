@@ -1,0 +1,24 @@
+set,id,recorded_type,anujin_first_type,settled_type
+dev,1003,mixed text,mixed text,mixed text
+dev,1020,second meaning of the word,mixed text,second meaning of the word
+dev,1033,mixed text,mixed text,mixed text
+dev,1038,mixed text,mixed text,mixed text
+dev,1046,second meaning of the word,second meaning of the word,second meaning of the word
+dev,1049,mixed text,mixed text,mixed text
+dev,1053,echo of the prompt,mixed text,echo of the prompt
+dev,1063,echo of the prompt,mixed text,echo of the prompt
+dev,1065,mixed text,mixed text,mixed text
+dev,1068,second meaning of the word,second meaning of the word,second meaning of the word
+dev,1078,mixed text,echo of the prompt,mixed text
+dev,1091,mixed text,mixed text,mixed text
+dev,1094,mixed text,mixed text,mixed text
+dev,1098,mixed text,mixed text,mixed text
+dev,1133,echo of the prompt,mixed text,echo of the prompt
+ca1,9,second meaning of the word,second meaning of the word,second meaning of the word
+ca1,17,mixed text,mixed text,mixed text
+ca1,25,mixed text,mixed text,mixed text
+ca1,27,mixed text,second meaning of the word,mixed text
+ca1,28,second meaning of the word,echo of the prompt,second meaning of the word
+ca1,41,echo of the prompt,mixed text,echo of the prompt
+ca1,43,mixed text,mixed text,mixed text
+ca1,50,mixed text,mixed text,mixed text

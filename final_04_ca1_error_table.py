@@ -153,7 +153,7 @@ for _, r in err.iterrows():
             other.append(JUDGED_OTHER[r["label_id"]][0]); note.append(JUDGED_OTHER[r["label_id"]][1])
     else:
         t, extra, n = JUDGED[r["label_id"]]
-        b = "judged from keyword context; to be checked"
+        b = "judged from keyword context; checked by Anujin and Laith; 8 of 23 differed on first pass (5 of 15 dev, 3 of 8 CA1); all settled to the recorded type"
         other += [x for x in extra.split("; ") if x]; note.append(n)
     types.append(t); basis.append(b); notes.append("; ".join(note))
     others.append("; ".join(dict.fromkeys(x for x in other if x != t)))
@@ -211,7 +211,7 @@ md = [
     "is listed under `other_types`. *No vocabulary for the human's frame*: the human frame has zero hits in the excerpt and the "
     "human label is not none. *Topic word that fits every text*: at least half of the dictionary frame's hits come from words "
     "found in at least 40% of the documents of that source (`hit_summary_v1_2.csv`); the 40% threshold is an arbitrary "
-    "operational choice. Rows no rule applies to were judged from the keyword contexts and should be checked by a team member "
+    "operational choice. Rows no rule applies to were judged from the keyword contexts and checked by Anujin and Laith; 8 of 23 differed on first pass (5 of 15 dev, 3 of 8 CA1); all settled to the recorded type "
     "(`error_type_basis` and `note` in the table). As an other type, *echo of the prompt* is a rule: a term of the dictionary's "
     "frame also matches in the chatbot prompt.",
     "",

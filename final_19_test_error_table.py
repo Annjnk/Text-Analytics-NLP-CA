@@ -12,8 +12,11 @@ test_scores_by_excerpt.csv. The sheet key is not read, and v2.1 is not run.
    to v2.0 (unchanged, became right, became wrong, wrong both), hits per frame, the dictionary-frame words, and the
    leave-one-word-out causes (items 2 and 5), with the exploratory edits a to d of amendment 4, item 2, as in final_10.
 2. Error type: the four rule types of amendment 4, item 3, in their order (none-case, excerpt does not match the article, no
-   vocabulary for the human's frame, topic word that fits every text). Rows no rule catches get "judge"; they are not judged here.
-   The topic-word rule uses the document shares in hit_summary_v1_2.csv, as on dev. "legal" (v2.0 only) is not in that file: its
+   vocabulary for the human's frame, topic word that fits every text). Rows no rule catches take their judged type from
+   dataset/final/test_judged_types.csv (label_id, judged_type; one type per excerpt, used for every version in which no rule
+   catches it). The types are those of the CA1 and dev tables (final_04, final_10): echo of the prompt, second meaning of the
+   word, mixed text. The script stops if that file does not list exactly the excerpts no rule catches in v1.2 or v2.0, if a type
+   is empty or outside that set, or if an id is listed twice. The topic-word rule uses the document shares in hit_summary_v1_2.csv, as on dev. "legal" (v2.0 only) is not in that file: its
    share is counted with the v2.0 matcher in the same documents, chosen as final_03 chooses them, and the script first checks
    that this document set reproduces every document count in hit_summary_v1_2.csv. No test document or near-copy is read there.
 3. The H1 numbers of item 3 and amendment 4, item 2 (top 10 words, strict and exploratory), on all 100 test excerpts and on the
@@ -37,7 +40,7 @@ from framescore import Lexicon, count_vector, find_hits, top_frame as tf
 CFG = json.load(open("config.json"))
 FINAL = Path("dataset/final")
 LABELS_FILE, BY_EXCERPT, MANIFEST = Path("data/test_final_labels.csv"), FINAL / "test_scores_by_excerpt.csv", FINAL / "excerpt_manifest.csv"
-SUMMARY_V12 = FINAL / "hit_summary_v1_2.csv"
+SUMMARY_V12, JUDGED_FILE = FINAL / "hit_summary_v1_2.csv", FINAL / "test_judged_types.csv"
 OUT_TABLE, OUT_MD, OUT_EXAMPLES = FINAL / "test_error_table.csv", FINAL / "test_error_summary.md", Path("data/test_examples.csv")
 TOPIC_DF, TOP_N, H1_THRESHOLD, NONE_K = 0.40, 10, 0.50, [2, 3]
 # the corpus on-topic rule (CA1 notebook 08, final_01, final_10): at least 2 AI words and 2 regulation words
@@ -45,8 +48,10 @@ AI_WORDS = re.compile(r"\b(AI|artificial intelligence|chatbots?|ChatGPT|large la
 REG_WORDS = re.compile(r"\b(regulat\w*|legislat\w*|laws?|AI Act|bills?|rules?|oversight|ban|governance|policy|lawmakers?)\b", re.I)
 RULE_TYPES = ["none-case", "excerpt does not match the article", "no vocabulary for the human's frame",
               "topic word that fits every text"]
-_missing = [str(p) for p in (LABELS_FILE, BY_EXCERPT, MANIFEST, SUMMARY_V12, Path(CFG["answers_jsonl"]), Path(CFG["news_corpus_csv"]))
-            if not p.exists()]
+JUDGED_TYPES = ["echo of the prompt", "second meaning of the word", "mixed text"]       # as in final_04 and final_10
+JUDGED_BASIS = "judged; no rule applies"
+_missing = [str(p) for p in (LABELS_FILE, BY_EXCERPT, MANIFEST, SUMMARY_V12, JUDGED_FILE, Path(CFG["answers_jsonl"]),
+                             Path(CFG["news_corpus_csv"])) if not p.exists()]
 if _missing:
     sys.exit("Stopped: " + ", ".join(_missing) + " not found. Nothing written.")
 for p in (OUT_TABLE, OUT_MD, OUT_EXAMPLES):
@@ -228,6 +233,29 @@ ERR, WORDS = {}, {}
 for ver in LEX:
     ERR[ver], WORDS[ver] = build(ver, LEGAL_SHARE)
 
+# ---- Judged types for the rows no rule catches (dataset/final/test_judged_types.csv) ----------------------------------------
+jt = pd.read_csv(JUDGED_FILE, keep_default_na=False, dtype=str, encoding="utf-8-sig")
+if list(jt.columns) != ["label_id", "judged_type"]:
+    sys.exit(f"Stopped: {JUDGED_FILE} must have the columns label_id, judged_type. Nothing written.")
+jt["label_id"], jt["judged_type"] = jt["label_id"].astype(int), jt["judged_type"].str.strip()
+no_rule = set().union(*(set(ERR[v].loc[ERR[v]["error_type"] == "judge", "label_id"]) for v in LEX))
+problems = {"listed twice": sorted(set(jt.loc[jt["label_id"].duplicated(), "label_id"])),
+            "not caught by no rule in v1.2 or v2.0": sorted(set(jt["label_id"]) - no_rule),
+            "caught by no rule but not listed": sorted(no_rule - set(jt["label_id"])),
+            "no type": sorted(jt.loc[jt["judged_type"] == "", "label_id"]),
+            "type not in " + ", ".join(JUDGED_TYPES): sorted(jt.loc[(jt["judged_type"] != "") & ~jt["judged_type"].isin(JUDGED_TYPES), "label_id"])}
+problems = {k: v for k, v in problems.items() if v}
+if problems:
+    sys.exit(f"Stopped: {JUDGED_FILE}: " + "; ".join(f"{k}: {v}" for k, v in problems.items()) + ". Nothing written.")
+JUDGED = dict(zip(jt["label_id"], jt["judged_type"]))
+for ver in LEX:
+    e = ERR[ver]
+    j = e["error_type"] == "judge"
+    e.loc[j, "error_type"] = e.loc[j, "label_id"].map(JUDGED)
+    e.loc[j, "error_type_basis"] = JUDGED_BASIS
+    e.loc[j, "other_types"] = [("; ".join(x for x in o.split("; ") if x and x != t)) for o, t in zip(e.loc[j, "other_types"], e.loc[j, "error_type"])]
+    assert set(e["error_type"]) <= set(RULE_TYPES + JUDGED_TYPES)
+
 
 # ---- Words and H1 (as final_10) --------------------------------------------------------------------------------------------
 def word_table(w, lex):
@@ -297,8 +325,9 @@ md = ["# Test error table (lexicon v1.2 and v2.0): summary", "",
       "corrected `final_label` (amendment 9). Labels from `test_scores_by_excerpt.csv`, the second F16 run (not re-scored); "
       "the words behind them from the frozen v1.2 and v2.0 matchers on the exact excerpt text, which give the same labels. "
       "Built as `dev_error_table.csv`: leave-one-word-out causes (items 2 and 5), the four rule types of amendment 4, item 3, "
-      "in order, and the H1 numbers of item 3 and amendment 4, item 2. Rows no rule catches have error type *judge* and are not "
-      "judged here. Rows in `test_error_table.csv`.", "",
+      "in order, and the H1 numbers of item 3 and amendment 4, item 2. Rows no rule catches take their judged type from "
+      "`test_judged_types.csv` (the judged types of the CA1 and dev tables: echo of the prompt, second meaning of the word, mixed "
+      "text; one type per excerpt, used for both versions). Rows in `test_error_table.csv`.", "",
       "Document shares for the topic-word rule come from `hit_summary_v1_2.csv`, as on dev. *legal* (added in v2.0) is not in it, "
       f"and the error type of {len(depends)} v2.0 rows depends on its share. Its share was counted with the v2.0 matcher in the "
       "same documents (the document set chosen as in `final_03_hit_log.py`, checked to reproduce every document count in "
@@ -310,12 +339,13 @@ for ver in LEX:
     mv = ERR[ver]["label_move_v1_2_to_v2_0"].value_counts()
     md.append(f"| {ver} | {len(ERR[ver])} | {mv.get('unchanged', 0)} | {mv.get('became right', 0) or ''} | {mv.get('became wrong', 0) or ''} | {mv.get('wrong both', 0)} |")
 md += ["", "## Error types", "", "| error type | v1.2 | v1.2, also applies | v2.0 | v2.0, also applies |", "|---|---|---|---|---|"]
-for t in RULE_TYPES + ["echo of the prompt", "judge"]:
+for t in RULE_TYPES + JUDGED_TYPES:
     md.append(f"| {t} | " + " | ".join(
         f"{int((ERR[v]['error_type'] == t).sum())} | {int(ERR[v]['other_types'].str.split('; ').map(lambda x: t in x).sum())}"
         for v in LEX) + " |")
 md += ["", "The first rule that applies is the error type; later rules that also apply, and *echo of the prompt* (a dictionary-frame "
-       "term also matches in the chatbot prompt), are listed under `other_types`, as on dev.", "", "## H1 numbers on test (descriptive only)", ""]
+       "term also matches in the chatbot prompt), are listed under `other_types`, as on dev. Rows no rule catches have the judged "
+       f"type (`error_type_basis`: {JUDGED_BASIS}).", "", "## H1 numbers on test (descriptive only)", ""]
 for ver in LEX:
     md += [f"### {ver}", "", *h1_lines(H[ver], f"All 100 test excerpts"),
            *h1_lines(HAG[ver], f"The {n_agreed} excerpts A and B labelled identically before discussion (words re-ranked on these)"),
@@ -366,7 +396,7 @@ examples.to_csv(OUT_EXAMPLES, index=False, encoding="utf-8-sig")
 for ver in LEX:
     e = ERR[ver]
     print(f"{ver}: wrong {len(e)} | moves {e['label_move_v1_2_to_v2_0'].value_counts().to_dict()} | "
-          f"types {e['error_type'].value_counts().to_dict()} | judge ids {sorted(e.loc[e['error_type'] == 'judge', 'label_id'])}")
+          f"types {e['error_type'].value_counts().to_dict()}")
     Hx, H6 = H[ver], HAG[ver]
     print(f"  H1 test (descriptive): strict {Hx['strict_covered']}/{Hx['n_wrong']} ({pct(Hx['strict_share'])}) | no single word "
           f"{Hx['no_single_word']} | a {Hx['a']} b {Hx['b']} (beyond a {Hx['b_beyond_a']}) c {Hx['c']} (breaks right {Hx['c_breaks_right']}) "

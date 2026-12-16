@@ -14,7 +14,7 @@ The 50 dev excerpts against `final_label`: the dictionary's top frame differs fo
 | second meaning of the word | judged | 3 | 1 |
 | mixed text | judged | 9 | 2 |
 
-Rule types are applied in the order listed (amendment 4, item 3); rows no rule applies to were judged from the keyword contexts and should be checked by a team member (`error_type_basis` and `note`). *Topic word*: at least half of the dictionary frame's hits come from words found in at least 40% of the documents of that source (`hit_summary_v1_2.csv`); the 40% threshold is an arbitrary operational choice. For news excerpts, *excerpt does not match the article* applies the corpus on-topic rule to the excerpt.
+Rule types are applied in the order listed (amendment 4, item 3); rows no rule applies to were judged from the keyword contexts and checked by Anujin and Laith; 8 of 23 differed on first pass (5 of 15 dev, 3 of 8 CA1); all settled to the recorded type (`error_type_basis` and `note`). *Topic word*: at least half of the dictionary frame's hits come from words found in at least 40% of the documents of that source (`hit_summary_v1_2.csv`); the 40% threshold is an arbitrary operational choice. For news excerpts, *excerpt does not match the article* applies the corpus on-topic rule to the excerpt.
 
 ## H1
 

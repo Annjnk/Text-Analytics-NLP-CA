@@ -1,6 +1,6 @@
 # Test error table (lexicon v1.2 and v2.0): summary
 
-**Descriptive only; H1 is judged on dev.** Produced by `final_19_test_error_table.py`. The 100 test excerpts against the corrected `final_label` (amendment 9). Labels from `test_scores_by_excerpt.csv`, the second F16 run (not re-scored); the words behind them from the frozen v1.2 and v2.0 matchers on the exact excerpt text, which give the same labels. Built as `dev_error_table.csv`: leave-one-word-out causes (items 2 and 5), the four rule types of amendment 4, item 3, in order, and the H1 numbers of item 3 and amendment 4, item 2. Rows no rule catches have error type *judge* and are not judged here. Rows in `test_error_table.csv`.
+**Descriptive only; H1 is judged on dev.** Produced by `final_19_test_error_table.py`. The 100 test excerpts against the corrected `final_label` (amendment 9). Labels from `test_scores_by_excerpt.csv`, the second F16 run (not re-scored); the words behind them from the frozen v1.2 and v2.0 matchers on the exact excerpt text, which give the same labels. Built as `dev_error_table.csv`: leave-one-word-out causes (items 2 and 5), the four rule types of amendment 4, item 3, in order, and the H1 numbers of item 3 and amendment 4, item 2. Rows no rule catches take their judged type from `test_judged_types.csv` (the judged types of the CA1 and dev tables: echo of the prompt, second meaning of the word, mixed text; one type per excerpt, used for both versions). Rows in `test_error_table.csv`.
 
 Document shares for the topic-word rule come from `hit_summary_v1_2.csv`, as on dev. *legal* (added in v2.0) is not in it, and the error type of 3 v2.0 rows depends on its share. Its share was counted with the v2.0 matcher in the same documents (the document set chosen as in `final_03_hit_log.py`, checked to reproduce every document count in `hit_summary_v1_2.csv`; no test document or near-copy): chatbot 36 of 166 (21.7%), news 130 of 363 (35.8%).
 
@@ -19,10 +19,11 @@ Document shares for the topic-word rule come from `hit_summary_v1_2.csv`, as on 
 | excerpt does not match the article | 2 | 0 | 2 | 0 |
 | no vocabulary for the human's frame | 10 | 0 | 10 | 0 |
 | topic word that fits every text | 9 | 2 | 9 | 2 |
-| echo of the prompt | 0 | 11 | 0 | 11 |
-| judge | 39 | 0 | 40 | 0 |
+| echo of the prompt | 10 | 6 | 10 | 6 |
+| second meaning of the word | 4 | 0 | 5 | 0 |
+| mixed text | 25 | 0 | 25 | 0 |
 
-The first rule that applies is the error type; later rules that also apply, and *echo of the prompt* (a dictionary-frame term also matches in the chatbot prompt), are listed under `other_types`, as on dev.
+The first rule that applies is the error type; later rules that also apply, and *echo of the prompt* (a dictionary-frame term also matches in the chatbot prompt), are listed under `other_types`, as on dev. Rows no rule catches have the judged type (`error_type_basis`: judged; no rule applies).
 
 ## H1 numbers on test (descriptive only)
 

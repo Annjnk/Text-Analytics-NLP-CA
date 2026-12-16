@@ -189,7 +189,7 @@ for _, r in err.iterrows():
         t, b = applies[0], "rule"
     elif r["label_id"] in JUDGED:
         t, extra, n = JUDGED[r["label_id"]]
-        b = "judged from keyword context; to be checked"
+        b = "judged from keyword context; checked by Anujin and Laith; 8 of 23 differed on first pass (5 of 15 dev, 3 of 8 CA1); all settled to the recorded type"
         other += [x for x in extra.split("; ") if x]; note.append(n)
     else:
         todo.append(r["label_id"]); t, b = "", ""
@@ -333,7 +333,7 @@ summary_md = [
       f"{int(err['other_types'].str.split('; ').map(lambda x: t in x).sum())} |" for t in RULE_TYPES + JUDGED_TYPES],
     "",
     "Rule types are applied in the order listed (amendment 4, item 3); rows no rule applies to were judged from the keyword "
-    "contexts and should be checked by a team member (`error_type_basis` and `note`). *Topic word*: at least half of the "
+    "contexts and checked by Anujin and Laith; 8 of 23 differed on first pass (5 of 15 dev, 3 of 8 CA1); all settled to the recorded type (`error_type_basis` and `note`). *Topic word*: at least half of the "
     "dictionary frame's hits come from words found in at least 40% of the documents of that source (`hit_summary_v1_2.csv`); "
     "the 40% threshold is an arbitrary operational choice. For news excerpts, *excerpt does not match the article* applies the "
     "corpus on-topic rule to the excerpt.",
